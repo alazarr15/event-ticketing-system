@@ -1,29 +1,22 @@
-# Python / Django
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
 .venv/
 venv/
-env/
-*.sqlite3
-backend/staticfiles/
-backend/media/
+.pytest_cache/
+.coverage
 
-# Node / Vite
-node_modules/
+# Node / Frontend
+frontend/node_modules/
 frontend/dist/
-frontend/dist-ssr/
 *.local
-npm-debug.log*
 
-# Environment & secrets
+# Environment & Secrets
 .env
-.env.*
-!.env.example
+*.sqlite3
 
-# IDE / OS
-.vscode/
-.idea/
+# OS / IDE
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

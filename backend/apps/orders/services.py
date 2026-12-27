@@ -1,6 +1,6 @@
 from django.db import transaction
 from apps.events.models import Event
-from apps.orders.models import Order, Ticket
+from apps.orders.models import Order, Ticket, generate_ticket_code
 
 
 class InsufficientTicketsError(Exception):
@@ -38,9 +38,29 @@ def purchase_tickets(*, attendee, event_id, quantity: int, simulate_payment: str
                 status=Order.Status.FAILED,
             )
             payment_failed = True
+        elif simulate_payment == "succeed":
+            event.tickets_sold += quantity
+            event.save(update_fields=["tickets_sold", "updated_at"])
+            order = Order.objects.create(
+                attendee=attendee,
+                event=event,
+                quantity=quantity,
+                total_amount=total_amount,
+                status=Order.Status.PAID,
+            )
+            tickets = [
+                Ticket(
+                    order=order,
+                    event=event,
+                    attendee=attendee,
+                    code=generate_ticket_code(),
+                )
+                for _ in range(quantity)
+            ]
+            Ticket.objects.bulk_create(tickets)
+            return order
         else:
-            # TODO: Complete PAID Order creation and Ticket issuance.
-            raise NotImplementedError("Implement atomic ticket purchase flow")
+            raise ValueError(f"Unsupported simulate_payment value: {simulate_payment}")
 
     if payment_failed:
         raise PaymentFailedError("Simulated payment failed.")

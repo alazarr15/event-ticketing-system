@@ -16,5 +16,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ("email", "password", "first_name", "last_name")
 
     def create(self, validated_data):
-        # TODO: Hash password via User.objects.create_user(...) and force role=ATTENDEE
-        raise NotImplementedError("Implement attendee registration")
+        return User.objects.create_user(
+            username=validated_data["email"],
+            email=validated_data["email"],
+            password=validated_data["password"],
+            first_name=validated_data.get("first_name", ""),
+            last_name=validated_data.get("last_name", ""),
+            role=User.Role.ATTENDEE,
+        )

@@ -10,7 +10,7 @@ import type {
   StaffEvent,
   Ticket,
   User,
-} from "./types";
+} from "../types";
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || "";
 const ACCESS_KEY = "gatepass_access_token";

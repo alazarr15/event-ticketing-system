@@ -75,7 +75,7 @@ export function MyTicketsPage() {
     try {
       await navigator.clipboard.writeText(ticket.code);
       setCopiedId(ticket.id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === ticket.id ? null : prev)), 2000);
+      window.setTimeout(() => setCopiedId((prev) => (prev === ticket.id ? null : prev)), 1500);
     } catch {
       // Clipboard API unavailable; ignore gracefully.
     }
@@ -172,7 +172,7 @@ export function MyTicketsPage() {
             return (
               <article
                 key={ticket.id}
-                style={{ animationDelay: `${idx * 55}ms` }}
+                style={{ animationDelay: `${idx * 50}ms` }}
                 className="animate-fade-slide-up relative flex overflow-hidden rounded-2xl border border-zinc-200/80 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-zinc-900/5"
               >
                 {/* Left coral / dark-ink accent strip */}

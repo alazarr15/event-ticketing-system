@@ -91,6 +91,38 @@
   animation: admitPulse 650ms ease-out both;
 }
 
+/* 5. Scanner idle laser sweep */
+@keyframes scanLine {
+  0%,
+  100% {
+    top: 6%;
+    opacity: 0.45;
+  }
+  50% {
+    top: 90%;
+    opacity: 0.95;
+  }
+}
+
+.animate-scan-line {
+  animation: scanLine 2.6s ease-in-out infinite;
+}
+
+/* 6. Checkout total price pop */
+@keyframes pricePop {
+  0% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-price-pop {
+  display: inline-block;
+  animation: pricePop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 /* Scroll reveal helper */
 .reveal {
   opacity: 0;
@@ -130,7 +162,9 @@
   .animate-fade-slide-up,
   .animate-modal-in,
   .animate-scan-shake,
-  .animate-admit-pulse {
+  .animate-admit-pulse,
+  .animate-scan-line,
+  .animate-price-pop {
     animation: none !important;
   }
   .reveal {

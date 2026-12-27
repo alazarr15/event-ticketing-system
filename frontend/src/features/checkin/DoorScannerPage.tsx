@@ -82,14 +82,27 @@ export function DoorScannerPage() {
     <section className="mx-auto max-w-xl py-2 sm:py-4">
       {/* High-contrast dark utility console */}
       <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-white shadow-lg shadow-zinc-900/10">
-        <div className="bg-[#0F1115] px-6 py-5 text-white">
-          <div className="flex items-center justify-between gap-4">
+        <div className="relative overflow-hidden bg-[#0F1115] px-6 py-5 text-white">
+          <div
+            aria-hidden="true"
+            className="animate-scan-line pointer-events-none absolute inset-x-0 h-[1.5px] bg-[#FF4D2A]/75 shadow-[0_0_8px_rgba(255,77,42,0.5)]"
+          />
+          <div className="relative flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF4D2A] text-white">
                 <QrCode className="h-5 w-5" strokeWidth={1.75} />
               </span>
               <div>
-                <h1 className="text-lg font-bold tracking-tight">Door Check-In</h1>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-lg font-bold tracking-tight">Door Check-In</h1>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    </span>
+                    Scanner Ready
+                  </span>
+                </div>
                 <p className="text-xs text-zinc-400">
                   Single-use ticket validator{eventCount !== null ? ` · ${eventCount} live events` : ""}
                 </p>

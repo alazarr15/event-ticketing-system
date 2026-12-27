@@ -172,12 +172,18 @@ export function OrganizerDashboard() {
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
                             event.status === "PUBLISHED"
                               ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                               : "border-amber-200 bg-amber-50 text-amber-800"
                           }`}
                         >
+                          {event.status === "PUBLISHED" && (
+                            <span className="relative flex h-1.5 w-1.5">
+                              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            </span>
+                          )}
                           {event.status}
                         </span>
                       </td>
@@ -198,7 +204,11 @@ export function OrganizerDashboard() {
                           </div>
                           <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
                             <div
-                              className="h-full rounded-full bg-[#10B981] transition-all duration-500"
+                              className={`h-full rounded-full transition-all duration-700 ease-out ${
+                                event.tickets_remaining / Math.max(1, event.capacity) <= 0.2
+                                  ? "bg-[#F59E0B]"
+                                  : "bg-[#10B981]"
+                              }`}
                               style={{ width: `${Math.max(event.tickets_sold > 0 ? 4 : 0, pct)}%` }}
                             />
                           </div>

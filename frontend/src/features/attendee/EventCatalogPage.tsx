@@ -293,7 +293,7 @@ export function EventCatalogPage() {
             return (
               <article
                 key={event.id}
-                style={{ animationDelay: `${idx * 55}ms` }}
+                style={{ animationDelay: `${idx * 50}ms` }}
                 className="animate-fade-slide-up group flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/80 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-zinc-900/5"
               >
                 <div>
@@ -318,8 +318,12 @@ export function EventCatalogPage() {
                         Selling Fast
                       </span>
                     ) : (
-                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
-                        {d.time}
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        </span>
+                        Live · {d.time}
                       </span>
                     )}
                   </div>
@@ -362,7 +366,7 @@ export function EventCatalogPage() {
                       </div>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${
+                          className={`h-full rounded-full transition-all duration-700 ease-out ${
                             soldOut
                               ? "bg-[#EF4444]"
                               : sellingFast
@@ -486,7 +490,7 @@ export function EventCatalogPage() {
                   <span>Total</span>
                   <span
                     key={quantity}
-                    className="animate-fade-slide-up text-lg tabular-nums text-[#0F1115]"
+                    className="animate-price-pop text-lg tabular-nums text-[#0F1115]"
                   >
                     ${(Number(selectedEvent.price) * quantity).toFixed(2)}
                   </span>

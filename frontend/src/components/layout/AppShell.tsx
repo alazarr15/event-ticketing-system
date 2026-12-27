@@ -224,30 +224,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-zinc-200/80 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-3">
-            <EvtickLogo />
-            <span className="text-zinc-400">© {new Date().getFullYear()}</span>
+      {location.pathname !== "/" && (
+        <footer className="border-t border-zinc-200/80 bg-white">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:px-6">
+            <div className="flex items-center gap-3">
+              <EvtickLogo />
+              <span className="text-zinc-400">© {new Date().getFullYear()}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-5">
+              <Link to="/events" className="transition-colors hover:text-[#0F1115]">
+                Events
+              </Link>
+              <Link to="/login" className="transition-colors hover:text-[#0F1115]">
+                Sign in
+              </Link>
+              <Link to="/register" className="transition-colors hover:text-[#0F1115]">
+                Register
+              </Link>
+              <a
+                href="http://localhost:8000/api/docs/"
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-[#0F1115]"
+              >
+                API Docs
+              </a>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link to="/events" className="transition-colors hover:text-[#0F1115]">
-              Events
-            </Link>
-            <Link to="/login" className="transition-colors hover:text-[#0F1115]">
-              Sign in
-            </Link>
-            <a
-              href="http://localhost:8000/api/docs/"
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors hover:text-[#0F1115]"
-            >
-              API Docs
-            </a>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }

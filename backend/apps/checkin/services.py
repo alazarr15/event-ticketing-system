@@ -19,6 +19,21 @@ def validate_and_checkin(*, staff_user, code: str) -> CheckInResult:
     record checked_in_at/checked_in_by, and log the decision in CheckInLog.
     """
     with transaction.atomic():
-        # TODO: Lock Ticket with select_for_update(), return explicit refusal reasons
-        # (TICKET_NOT_FOUND, ALREADY_CHECKED_IN, TICKET_CANCELLED), or admit once.
+        ticket = (
+            Ticket.objects.select_for_update()
+            .select_related("event", "order")
+            .filter(code=code)
+            .first()
+        )
+        if ticket is None:
+            CheckInLog.objects.create(
+                ticket=None,
+                submitted_code=code,
+                scanned_by=staff_user,
+                allowed=False,
+                reason="TICKET_NOT_FOUND",
+            )
+            return CheckInResult(allowed=False, reason="TICKET_NOT_FOUND", ticket=None)
+
+        # TODO: Handle ALREADY_CHECKED_IN, TICKET_CANCELLED, and ADMITTED branches.
         raise NotImplementedError("Implement atomic single-use ticket check-in")

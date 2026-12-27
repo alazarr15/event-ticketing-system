@@ -59,10 +59,11 @@ export function LoginPage() {
 
   return (
     <section className="mx-auto max-w-md py-4 sm:py-8">
-      <div className="rounded-lg border border-[#E7E5E4] bg-white p-6 shadow-xs sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Sign in</h1>
-        <p className="mt-1 text-sm text-[#57534E]">
-          Enter your credentials to access your evtick workspace.
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-lg shadow-zinc-900/5 sm:p-8">
+        <div className="mb-1 inline-flex h-1 w-10 rounded-full bg-[#FF4D2A]" />
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0F1115]">Sign in</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Enter your credentials to open your evtick workspace.
         </p>
 
         {error && (
@@ -73,7 +74,7 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div>
-            <label htmlFor="login-email" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="login-email" className="block text-sm font-medium text-[#0F1115]">
               Email
             </label>
             <input
@@ -86,13 +87,13 @@ export function LoginPage() {
                 setEmail(e.target.value);
                 setSelectedDemo(null);
               }}
-              className="mt-1.5 w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+              className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="login-password" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="login-password" className="block text-sm font-medium text-[#0F1115]">
               Password
             </label>
             <div className="relative mt-1.5">
@@ -106,13 +107,13 @@ export function LoginPage() {
                   setPassword(e.target.value);
                   setSelectedDemo(null);
                 }}
-                className="w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 pr-9 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 pr-10 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
                 placeholder="Enter password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A8A29E] transition-colors hover:text-[#111111]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition-colors hover:text-[#0F1115]"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -128,24 +129,26 @@ export function LoginPage() {
             ref={submitRef}
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-[#111111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#292524] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#FF4D2A] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98] disabled:opacity-50"
           >
             {submitting ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <div className="mt-6 border-t border-[#E7E5E4] pt-5">
-          <p className="text-xs font-medium text-[#57534E]">Quick Demo Accounts</p>
+        <div className="mt-6 border-t border-zinc-200/80 pt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Quick Demo Access
+          </p>
           <div className="mt-2.5 grid grid-cols-3 gap-2">
             {EVTICK_DEMO_LOGINS.map((demo) => (
               <button
                 key={demo.role}
                 type="button"
                 onClick={() => prefillDemo(demo)}
-                className={`rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
+                className={`rounded-full border px-2.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
                   selectedDemo === demo.role
-                    ? "border-[#111111] bg-stone-100 text-[#111111]"
-                    : "border-[#E7E5E4] bg-white text-[#57534E] hover:border-stone-400 hover:text-[#111111]"
+                    ? "border-[#FF4D2A] bg-[#FF4D2A]/10 text-[#E63E1C]"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-zinc-300 hover:bg-white hover:text-[#0F1115]"
                 }`}
               >
                 {demo.label}
@@ -153,17 +156,20 @@ export function LoginPage() {
             ))}
           </div>
           {selectedDemo && (
-            <p className="mt-2 text-xs text-[#57534E]">
-              Pre-filled <span className="font-mono text-[#111111]">{email}</span> — click{" "}
-              <span className="font-medium text-[#111111]">Sign in</span> to continue.
+            <p className="animate-fade-slide-up mt-2.5 text-xs text-zinc-500">
+              Pre-filled <span className="font-mono font-medium text-[#0F1115]">{email}</span> — click{" "}
+              <span className="font-semibold text-[#0F1115]">Sign in</span> to continue.
             </p>
           )}
         </div>
       </div>
 
-      <p className="mt-4 text-center text-sm text-[#57534E]">
+      <p className="mt-4 text-center text-sm text-zinc-500">
         New attendee?{" "}
-        <Link to="/register" className="font-medium text-[#111111] underline underline-offset-2">
+        <Link
+          to="/register"
+          className="font-semibold text-[#0F1115] underline underline-offset-2 hover:text-[#FF4D2A]"
+        >
           Create an account
         </Link>
       </p>

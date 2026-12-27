@@ -12,21 +12,21 @@ function StatusBadge({ status }: { status: TicketItem["status"] }) {
   const config = {
     VALID: {
       label: "ACTIVE",
-      className: "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
+      className: "border-emerald-200 bg-emerald-50 text-emerald-700",
     },
     USED: {
       label: "CHECKED IN",
-      className: "border-[#E7E5E4] bg-stone-100 text-[#57534E]",
+      className: "border-zinc-200 bg-zinc-100 text-zinc-600",
     },
     CANCELLED: {
       label: "CANCELLED",
-      className: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
+      className: "border-rose-200 bg-rose-50 text-rose-700",
     },
   }[status];
 
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-medium tracking-wide ${config.className}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${config.className}`}
     >
       {config.label}
     </span>
@@ -75,7 +75,7 @@ export function MyTicketsPage() {
     try {
       await navigator.clipboard.writeText(ticket.code);
       setCopiedId(ticket.id);
-      window.setTimeout(() => setCopiedId((prev) => (prev === ticket.id ? null : prev)), 1800);
+      window.setTimeout(() => setCopiedId((prev) => (prev === ticket.id ? null : prev)), 2000);
     } catch {
       // Clipboard API unavailable; ignore gracefully.
     }
@@ -88,22 +88,24 @@ export function MyTicketsPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">My Tickets</h1>
-          <p className="mt-1 text-sm text-[#57534E]">
-            Show your QR code or copy the ticket code for door check-in.
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1115] sm:text-3xl">
+            My Tickets
+          </h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Your digital passes — copy any code to test Door Check-In in one click.
           </p>
         </div>
 
         <Link
           to="/events"
-          className="rounded-md border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-stone-50"
+          className="rounded-full border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-[#0F1115] transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
         >
           Browse Events
         </Link>
       </div>
 
       {tickets.length > 0 && (
-        <div className="mt-6 inline-flex rounded-md border border-[#E7E5E4] bg-white p-0.5">
+        <div className="mt-6 inline-flex rounded-full border border-zinc-200/80 bg-white p-1">
           {(
             [
               ["ALL", `All (${tickets.length})`],
@@ -115,10 +117,10 @@ export function MyTicketsPage() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-sm px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold tabular-nums transition-all duration-150 active:scale-[0.98] ${
                 tab === key
-                  ? "bg-[#111111] text-white"
-                  : "text-[#57534E] hover:text-[#111111]"
+                  ? "bg-[#0F1115] text-white"
+                  : "text-zinc-600 hover:text-[#0F1115]"
               }`}
             >
               {label}
@@ -134,111 +136,136 @@ export function MyTicketsPage() {
       )}
 
       {loading ? (
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-lg border border-[#E7E5E4] bg-white" />
+            <div
+              key={i}
+              className="h-44 animate-pulse rounded-2xl border border-zinc-200/80 bg-white"
+            />
           ))}
         </div>
       ) : tickets.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-12 text-center">
-          <Ticket className="mx-auto h-6 w-6 text-[#A8A29E]" strokeWidth={1.75} />
-          <p className="mt-3 text-sm font-medium text-[#111111]">No tickets yet</p>
-          <p className="mt-1 text-xs text-[#57534E]">
-            Purchase tickets from the catalog to see your passes here.
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center">
+          <Ticket className="mx-auto h-6 w-6 text-zinc-400" strokeWidth={1.75} />
+          <p className="mt-3 text-sm font-semibold text-[#0F1115]">No tickets yet</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Grab a ticket from Live Events to see your digital pass here.
           </p>
           <Link
             to="/events"
-            className="mt-4 inline-block rounded-md bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292524]"
+            className="mt-4 inline-block rounded-full bg-[#FF4D2A] px-5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98]"
           >
             Browse Events
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-8 text-center text-sm text-[#57534E]">
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white p-8 text-center text-sm text-zinc-500">
           No tickets match this filter.
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 lg:grid-cols-2">
-          {filtered.map((ticket) => {
+        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+          {filtered.map((ticket, idx) => {
             const eventMeta = eventsById[ticket.event];
             const isUsed = ticket.status === "USED";
+            const isCopied = copiedId === ticket.id;
 
             return (
               <article
                 key={ticket.id}
-                className="flex flex-col overflow-hidden rounded-lg border border-[#E7E5E4] bg-white shadow-xs sm:flex-row"
+                style={{ animationDelay: `${idx * 55}ms` }}
+                className="animate-fade-slide-up relative flex overflow-hidden rounded-2xl border border-zinc-200/80 bg-white transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-zinc-900/5"
               >
-                {/* Left boarding-pass details */}
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <h2 className="text-base font-semibold tracking-tight text-[#111111]">
-                        {ticket.event_title}
-                      </h2>
-                      <StatusBadge status={ticket.status} />
+                {/* Left coral / dark-ink accent strip */}
+                <div
+                  className={`w-1.5 shrink-0 ${
+                    isUsed
+                      ? "bg-[#0F1115]"
+                      : ticket.status === "CANCELLED"
+                        ? "bg-[#EF4444]"
+                        : "bg-[#FF4D2A]"
+                  }`}
+                />
+
+                <div className="flex flex-1 flex-col sm:flex-row">
+                  {/* Left event details */}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <h2 className="text-base font-bold tracking-tight text-[#0F1115]">
+                          {ticket.event_title}
+                        </h2>
+                        <StatusBadge status={ticket.status} />
+                      </div>
+
+                      <dl className="mt-3 space-y-1.5 text-xs text-zinc-500">
+                        {eventMeta?.starts_at && (
+                          <div className="flex items-center gap-1.5">
+                            <Calendar className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                            <dd>{new Date(eventMeta.starts_at).toLocaleString()}</dd>
+                          </div>
+                        )}
+                        {eventMeta?.venue && (
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-zinc-400" strokeWidth={1.75} />
+                            <dd>{eventMeta.venue}</dd>
+                          </div>
+                        )}
+                      </dl>
                     </div>
 
-                    <dl className="mt-3 space-y-1.5 text-xs text-[#57534E]">
-                      {eventMeta?.starts_at && (
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" strokeWidth={1.75} />
-                          <dd>{new Date(eventMeta.starts_at).toLocaleString()}</dd>
-                        </div>
+                    <div className="mt-5 border-t border-zinc-100 pt-3">
+                      {ticket.checked_in_at ? (
+                        <p className="text-xs text-zinc-500">
+                          Checked in {new Date(ticket.checked_in_at).toLocaleString()}
+                        </p>
+                      ) : (
+                        <p className="text-xs text-zinc-400">Single-use entry pass</p>
                       )}
-                      {eventMeta?.venue && (
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" strokeWidth={1.75} />
-                          <dd>{eventMeta.venue}</dd>
-                        </div>
+                    </div>
+                  </div>
+
+                  {/* Semicircular ticket notches + dashed divider */}
+                  <div className="relative hidden w-px border-l border-dashed border-zinc-300 sm:block">
+                    <span className="absolute -top-2.5 -left-2.5 h-5 w-5 rounded-full border border-zinc-200/80 bg-[#F8F8F7]" />
+                    <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full border border-zinc-200/80 bg-[#F8F8F7]" />
+                  </div>
+                  <div className="border-t border-dashed border-zinc-300 sm:hidden" />
+
+                  {/* Right QR stub */}
+                  <div className="flex flex-col items-center justify-center bg-zinc-50/70 p-5 sm:w-48">
+                    <div className="rounded-xl border border-zinc-200 bg-white p-2.5">
+                      <QRCodeSVG
+                        value={ticket.code}
+                        size={104}
+                        level="M"
+                        fgColor={isUsed ? "#71717A" : "#0F1115"}
+                      />
+                    </div>
+                    <p className="mt-2.5 font-mono text-xs font-semibold tracking-wider text-[#0F1115]">
+                      {ticket.code}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopy(ticket)}
+                      className={`mt-2 inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
+                        isCopied
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-zinc-200 bg-white text-[#0F1115] hover:border-zinc-300 hover:bg-zinc-50"
+                      }`}
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#10B981]" strokeWidth={2} />
+                          Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          Copy Code
+                        </>
                       )}
-                    </dl>
+                    </button>
                   </div>
-
-                  <div className="mt-5 border-t border-[#E7E5E4] pt-3">
-                    {ticket.checked_in_at ? (
-                      <p className="text-xs text-[#57534E]">
-                        Checked in {new Date(ticket.checked_in_at).toLocaleString()}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-[#A8A29E]">Single-use admission pass</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Perforated divider */}
-                <div className="hidden w-px border-l border-dashed border-[#E7E5E4] sm:block" />
-                <div className="border-t border-dashed border-[#E7E5E4] sm:hidden" />
-
-                {/* Right QR stub */}
-                <div className="flex flex-col items-center justify-center bg-[#FAF9F6] p-5 sm:w-48">
-                  <div className="rounded-md border border-[#E7E5E4] bg-white p-2.5">
-                    <QRCodeSVG
-                      value={ticket.code}
-                      size={104}
-                      level="M"
-                      fgColor={isUsed ? "#78716C" : "#111111"}
-                    />
-                  </div>
-                  <p className="mt-2.5 font-mono text-xs font-medium tracking-wider text-[#111111]">
-                    {ticket.code}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopy(ticket)}
-                    className="mt-2 inline-flex items-center gap-1 rounded-md border border-[#E7E5E4] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] transition-colors hover:bg-stone-50"
-                  >
-                    {copiedId === ticket.id ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-[#059669]" strokeWidth={1.75} />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
-                        Copy Code
-                      </>
-                    )}
-                  </button>
                 </div>
               </article>
             );

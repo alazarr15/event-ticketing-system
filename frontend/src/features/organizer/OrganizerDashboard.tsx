@@ -57,19 +57,19 @@ export function OrganizerDashboard() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F1115] sm:text-3xl">
             Organizer Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#57534E]">
-            Manage drafts, publishing status, ticket sales, and live check-ins.
+          <p className="mt-1 text-sm text-zinc-500">
+            Manage drafts, publish live drops, and monitor sales and check-ins.
           </p>
         </div>
 
         <Link
           to="/organizer/events/new"
-          className="inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292524]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF4D2A] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98]"
         >
-          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          <Plus className="h-4 w-4" strokeWidth={2} />
           New Event
         </Link>
       </div>
@@ -82,126 +82,149 @@ export function OrganizerDashboard() {
 
       {/* 3 KPI Stat Cards */}
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-lg border border-[#E7E5E4] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-[#57534E]">
-            <span className="text-xs font-medium">Total Events</span>
-            <Calendar className="h-4 w-4 text-[#A8A29E]" strokeWidth={1.75} />
-          </div>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#111111]">
-            {events.length}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-[#E7E5E4] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-[#57534E]">
-            <span className="text-xs font-medium">Tickets Sold</span>
-            <Ticket className="h-4 w-4 text-[#A8A29E]" strokeWidth={1.75} />
-          </div>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#111111]">
-            {totals.sold}
-          </p>
-        </div>
-
-        <div className="rounded-lg border border-[#E7E5E4] bg-white p-5 shadow-xs">
-          <div className="flex items-center justify-between text-[#57534E]">
-            <span className="text-xs font-medium">Checked In</span>
-            <CheckCircle2 className="h-4 w-4 text-[#059669]" strokeWidth={1.75} />
-          </div>
-          <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-[#111111]">
-            {totals.checkedIn}
-          </p>
-        </div>
+        {[
+          {
+            label: "Total Events",
+            value: events.length,
+            icon: Calendar,
+            badge: "bg-zinc-100 text-[#0F1115]",
+          },
+          {
+            label: "Tickets Sold",
+            value: totals.sold,
+            icon: Ticket,
+            badge: "bg-[#FF4D2A]/10 text-[#FF4D2A]",
+          },
+          {
+            label: "Checked In",
+            value: totals.checkedIn,
+            icon: CheckCircle2,
+            badge: "bg-emerald-50 text-[#10B981]",
+          },
+        ].map((stat, idx) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              style={{ animationDelay: `${idx * 55}ms` }}
+              className="animate-fade-slide-up rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-zinc-500">{stat.label}</span>
+                <span
+                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg ${stat.badge}`}
+                >
+                  <Icon className="h-4 w-4" strokeWidth={1.75} />
+                </span>
+              </div>
+              <p className="mt-3 text-3xl font-bold tabular-nums tracking-tight text-[#0F1115]">
+                {loading ? "—" : stat.value}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
       {/* Events list/table */}
       {loading ? (
-        <div className="mt-6 h-48 animate-pulse rounded-lg border border-[#E7E5E4] bg-white" />
+        <div className="mt-6 space-y-2 rounded-2xl border border-zinc-200/80 bg-white p-5">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-14 animate-pulse rounded-xl bg-zinc-100" />
+          ))}
+        </div>
       ) : events.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-12 text-center">
-          <p className="text-sm font-medium text-[#111111]">No events created yet</p>
-          <p className="mt-1 text-xs text-[#57534E]">Create a draft or publish your first event.</p>
+        <div className="mt-6 rounded-2xl border border-dashed border-zinc-300 bg-white p-12 text-center">
+          <p className="text-sm font-semibold text-[#0F1115]">No events created yet</p>
+          <p className="mt-1 text-xs text-zinc-500">Create a draft or publish your first event.</p>
           <Link
             to="/organizer/events/new"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292524]"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#FF4D2A] px-5 py-2 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98]"
           >
-            <Plus className="h-4 w-4" strokeWidth={1.75} />
+            <Plus className="h-4 w-4" strokeWidth={2} />
             Create Event
           </Link>
         </div>
       ) : (
         <>
-          <div className="mt-6 hidden overflow-hidden rounded-lg border border-[#E7E5E4] bg-white shadow-xs md:block">
+          <div className="mt-6 hidden overflow-hidden rounded-2xl border border-zinc-200/80 bg-white md:block">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E7E5E4] bg-[#FAF9F6] text-xs font-medium text-[#57534E]">
+              <thead className="border-b border-zinc-200/80 bg-zinc-50 text-xs font-semibold text-zinc-500">
                 <tr>
-                  <th className="px-5 py-3">Event</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Sold / Capacity</th>
-                  <th className="px-4 py-3 text-right">Checked In</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Event</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5">Date</th>
+                  <th className="px-4 py-3.5">Sold / Capacity</th>
+                  <th className="px-4 py-3.5 text-right">Checked In</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E7E5E4]">
+              <tbody className="divide-y divide-zinc-100">
                 {events.map((event) => {
                   const pct = Math.min(
                     100,
                     Math.round((event.tickets_sold / Math.max(1, event.capacity)) * 100)
                   );
                   return (
-                    <tr key={event.id} className="transition-colors hover:bg-[#FAF9F6]/60">
-                      <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#111111]">{event.title}</p>
-                        <p className="text-xs text-[#57534E]">{event.venue}</p>
+                    <tr key={event.id} className="transition-colors hover:bg-zinc-50/80">
+                      <td className="px-5 py-4">
+                        <p className="font-semibold text-[#0F1115]">{event.title}</p>
+                        <p className="text-xs text-zinc-500">{event.venue}</p>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                          className={`inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
                             event.status === "PUBLISHED"
-                              ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
-                              : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-amber-200 bg-amber-50 text-amber-800"
                           }`}
                         >
                           {event.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-xs tabular-nums text-[#57534E]">
+                      <td className="px-4 py-4 text-xs tabular-nums text-zinc-500">
                         {new Date(event.starts_at).toLocaleDateString("en-US", {
                           month: "short",
                           day: "numeric",
                           year: "numeric",
                         })}
                       </td>
-                      <td className="px-4 py-3.5">
-                        <div className="w-32">
-                          <p className="text-xs tabular-nums text-[#111111]">
-                            {event.tickets_sold} / {event.capacity}
-                          </p>
-                          <div className="mt-1 h-1 overflow-hidden rounded-full bg-stone-100">
+                      <td className="px-4 py-4">
+                        <div className="w-36">
+                          <div className="flex justify-between text-xs tabular-nums">
+                            <span className="font-medium text-[#0F1115]">
+                              {event.tickets_sold} / {event.capacity}
+                            </span>
+                            <span className="text-zinc-400">{pct}%</span>
+                          </div>
+                          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
                             <div
-                              className="h-full rounded-full bg-[#059669]"
-                              style={{ width: `${Math.max(event.tickets_sold > 0 ? 3 : 0, pct)}%` }}
+                              className="h-full rounded-full bg-[#10B981] transition-all duration-500"
+                              style={{ width: `${Math.max(event.tickets_sold > 0 ? 4 : 0, pct)}%` }}
                             />
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-right text-sm font-medium tabular-nums text-[#111111]">
+                      <td className="px-4 py-4 text-right text-sm font-bold tabular-nums text-[#0F1115]">
                         {event.checked_in_count}
                       </td>
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-4 text-right">
                         <div className="inline-flex items-center gap-2">
                           <Link
                             to={`/organizer/events/new?id=${event.id}`}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E7E5E4] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] transition-colors hover:bg-stone-50"
+                            className="inline-flex items-center gap-1 rounded-full border border-zinc-200 bg-white px-3 py-1 text-xs font-semibold text-[#0F1115] transition-all duration-150 hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]"
                           >
-                            <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <Pencil className="h-3 w-3" strokeWidth={1.75} />
                             Edit
                           </Link>
                           <button
                             type="button"
                             disabled={updatingId === event.id}
                             onClick={() => void togglePublish(event)}
-                            className="rounded-md border border-[#E7E5E4] bg-white px-2.5 py-1 text-xs font-medium text-[#57534E] transition-colors hover:text-[#111111] disabled:opacity-50"
+                            className={`rounded-full px-3 py-1 text-xs font-semibold transition-all duration-150 active:scale-[0.98] disabled:opacity-50 ${
+                              event.status === "PUBLISHED"
+                                ? "border border-zinc-200 bg-white text-zinc-600 hover:text-[#0F1115]"
+                                : "bg-[#0F1115] text-white hover:bg-[#FF4D2A]"
+                            }`}
                           >
                             {event.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                           </button>
@@ -223,44 +246,45 @@ export function OrganizerDashboard() {
               return (
                 <article
                   key={event.id}
-                  className="rounded-lg border border-[#E7E5E4] bg-white p-4 shadow-xs"
+                  className="rounded-2xl border border-zinc-200/80 bg-white p-4 transition-all duration-200 hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-semibold text-[#111111]">{event.title}</h2>
-                      <p className="text-xs text-[#57534E]">
+                      <h2 className="text-sm font-bold text-[#0F1115]">{event.title}</h2>
+                      <p className="text-xs text-zinc-500">
                         {event.venue} · {new Date(event.starts_at).toLocaleDateString()}
                       </p>
                     </div>
                     <span
-                      className={`rounded-md border px-2 py-0.5 text-[10px] font-medium ${
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                         event.status === "PUBLISHED"
-                          ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
-                          : "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                          : "border-amber-200 bg-amber-50 text-amber-800"
                       }`}
                     >
                       {event.status}
                     </span>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-xs tabular-nums text-[#57534E]">
+                  <div className="mt-3 flex items-center justify-between text-xs tabular-nums text-zinc-500">
                     <span>
-                      Sold: <strong className="text-[#111111]">{event.tickets_sold}</strong> /{" "}
+                      Sold: <strong className="text-[#0F1115]">{event.tickets_sold}</strong> /{" "}
                       {event.capacity}
                     </span>
                     <span>
-                      Checked in: <strong className="text-[#111111]">{event.checked_in_count}</strong>
+                      Checked in:{" "}
+                      <strong className="text-[#10B981]">{event.checked_in_count}</strong>
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-stone-100">
+                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
                     <div
-                      className="h-full rounded-full bg-[#059669]"
-                      style={{ width: `${Math.max(event.tickets_sold > 0 ? 3 : 0, pct)}%` }}
+                      className="h-full rounded-full bg-[#10B981] transition-all duration-500"
+                      style={{ width: `${Math.max(event.tickets_sold > 0 ? 4 : 0, pct)}%` }}
                     />
                   </div>
                   <div className="mt-4 flex gap-2">
                     <Link
                       to={`/organizer/events/new?id=${event.id}`}
-                      className="flex-1 rounded-md border border-[#E7E5E4] py-1.5 text-center text-xs font-medium text-[#111111]"
+                      className="flex-1 rounded-full border border-zinc-200 py-1.5 text-center text-xs font-semibold text-[#0F1115] active:scale-[0.98]"
                     >
                       Edit
                     </Link>
@@ -268,7 +292,7 @@ export function OrganizerDashboard() {
                       type="button"
                       disabled={updatingId === event.id}
                       onClick={() => void togglePublish(event)}
-                      className="flex-1 rounded-md bg-[#111111] py-1.5 text-xs font-medium text-white disabled:opacity-50"
+                      className="flex-1 rounded-full bg-[#0F1115] py-1.5 text-xs font-semibold text-white active:scale-[0.98] disabled:opacity-50"
                     >
                       {event.status === "PUBLISHED" ? "Unpublish" : "Publish"}
                     </button>

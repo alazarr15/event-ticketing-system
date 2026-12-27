@@ -49,12 +49,11 @@ export function RegisterPage() {
 
   return (
     <section className="mx-auto max-w-md py-4 sm:py-8">
-      <div className="rounded-lg border border-[#E7E5E4] bg-white p-6 shadow-xs sm:p-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">
-          Create account
-        </h1>
-        <p className="mt-1 text-sm text-[#57534E]">
-          Sign up as an attendee to purchase tickets and access QR passes.
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-lg shadow-zinc-900/5 sm:p-8">
+        <div className="mb-1 inline-flex h-1 w-10 rounded-full bg-[#FF4D2A]" />
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#0F1115]">Create account</h1>
+        <p className="mt-1 text-sm text-zinc-500">
+          Sign up as an attendee to claim tickets and store QR passes.
         </p>
 
         {error && (
@@ -66,7 +65,7 @@ export function RegisterPage() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="reg-first" className="block text-sm font-medium text-[#111111]">
+              <label htmlFor="reg-first" className="block text-sm font-medium text-[#0F1115]">
                 First name
               </label>
               <input
@@ -76,12 +75,12 @@ export function RegisterPage() {
                 required
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
                 placeholder="Selam"
               />
             </div>
             <div>
-              <label htmlFor="reg-last" className="block text-sm font-medium text-[#111111]">
+              <label htmlFor="reg-last" className="block text-sm font-medium text-[#0F1115]">
                 Last name
               </label>
               <input
@@ -91,14 +90,14 @@ export function RegisterPage() {
                 required
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                className="mt-1.5 w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
                 placeholder="Bekele"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="reg-email" className="block text-sm font-medium text-[#0F1115]">
               Email
             </label>
             <input
@@ -108,13 +107,13 @@ export function RegisterPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="mt-1.5 w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+              className="mt-1.5 w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
               placeholder="you@example.com"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="block text-sm font-medium text-[#111111]">
+            <label htmlFor="reg-password" className="block text-sm font-medium text-[#0F1115]">
               Password
             </label>
             <div className="relative mt-1.5">
@@ -126,13 +125,13 @@ export function RegisterPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-[#E7E5E4] bg-white px-3 py-2 pr-9 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 pr-10 text-sm text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
                 placeholder="At least 8 characters"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A8A29E] transition-colors hover:text-[#111111]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 transition-colors hover:text-[#0F1115]"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? (
@@ -147,16 +146,19 @@ export function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-md bg-[#111111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#292524] disabled:opacity-50"
+            className="w-full rounded-xl bg-[#FF4D2A] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98] disabled:opacity-50"
           >
             {submitting ? "Creating account..." : "Create account"}
           </button>
         </form>
       </div>
 
-      <p className="mt-4 text-center text-sm text-[#57534E]">
+      <p className="mt-4 text-center text-sm text-zinc-500">
         Already have an account?{" "}
-        <Link to="/login" className="font-medium text-[#111111] underline underline-offset-2">
+        <Link
+          to="/login"
+          className="font-semibold text-[#0F1115] underline underline-offset-2 hover:text-[#FF4D2A]"
+        >
           Sign in
         </Link>
       </p>

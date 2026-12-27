@@ -1,13 +1,15 @@
-import React, { useRef, useState } from "react";
-import { CheckCircle2, ShieldAlert } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { CheckCircle2, QrCode, ShieldAlert } from "lucide-react";
 import { StatusBanner } from "../../components/ui/StatusBanner";
-import type { CheckInResult } from "../../types/api";
+import { apiRequest } from "../../lib/apiClient";
+import type { CheckInResult, EventItem } from "../../types/api";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
 
 interface ScanHistoryEntry extends CheckInResult {
   timestamp: string;
   httpStatus: number;
+  eventTitle?: string;
 }
 
 export function DoorScannerPage() {
@@ -15,8 +17,19 @@ export function DoorScannerPage() {
   const [code, setCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [lastResult, setLastResult] = useState<ScanHistoryEntry | null>(null);
+  const [scanKey, setScanKey] = useState(0);
   const [history, setHistory] = useState<ScanHistoryEntry[]>([]);
   const [networkError, setNetworkError] = useState<string | null>(null);
+  const [eventCount, setEventCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    apiRequest<EventItem[]>("/events/")
+      .then((data) => setEventCount(data.length))
+      .catch(() => setEventCount(null));
+  }, []);
+
+  const admittedCount = history.filter((h) => h.allowed).length;
+  const rejectedCount = history.filter((h) => !h.allowed).length;
 
   const handleScan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,6 +51,7 @@ export function DoorScannerPage() {
 
       const data = (await res.json().catch(() => ({}))) as Partial<CheckInResult> & {
         detail?: string;
+        event_title?: string;
       };
 
       if (typeof data.allowed === "boolean" && typeof data.reason === "string") {
@@ -45,10 +59,12 @@ export function DoorScannerPage() {
           allowed: data.allowed,
           reason: data.reason,
           ticket_code: data.ticket_code || trimmed,
+          eventTitle: data.event_title,
           httpStatus: res.status,
           timestamp: new Date().toLocaleTimeString(),
         };
         setLastResult(entry);
+        setScanKey((k) => k + 1);
         setHistory((prev) => [entry, ...prev].slice(0, 10));
         setCode("");
       } else {
@@ -64,40 +80,62 @@ export function DoorScannerPage() {
 
   return (
     <section className="mx-auto max-w-xl py-2 sm:py-4">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Door Check-In</h1>
-        <p className="mt-1 text-sm text-[#57534E]">
-          Paste or scan a ticket code and press Enter to validate single-use entry.
-        </p>
-      </div>
+      {/* High-contrast dark utility console */}
+      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-white shadow-lg shadow-zinc-900/10">
+        <div className="bg-[#0F1115] px-6 py-5 text-white">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#FF4D2A] text-white">
+                <QrCode className="h-5 w-5" strokeWidth={1.75} />
+              </span>
+              <div>
+                <h1 className="text-lg font-bold tracking-tight">Door Check-In</h1>
+                <p className="text-xs text-zinc-400">
+                  Single-use ticket validator{eventCount !== null ? ` · ${eventCount} live events` : ""}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3 text-right tabular-nums">
+              <div>
+                <p className="text-base font-bold text-[#10B981]">{admittedCount}</p>
+                <p className="text-[10px] uppercase tracking-wider text-zinc-400">In</p>
+              </div>
+              <div className="h-6 w-px bg-zinc-700" />
+              <div>
+                <p className="text-base font-bold text-[#EF4444]">{rejectedCount}</p>
+                <p className="text-[10px] uppercase tracking-wider text-zinc-400">Refused</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-      {/* High-contrast distraction-free input */}
-      <form
-        onSubmit={handleScan}
-        className="mt-6 space-y-3 rounded-lg border border-[#E7E5E4] bg-white p-5 shadow-xs sm:p-6"
-      >
-        <label htmlFor="ticket-code" className="block text-sm font-medium text-[#111111]">
-          Ticket Code
-        </label>
-        <input
-          ref={inputRef}
-          id="ticket-code"
-          type="text"
-          autoFocus
-          autoComplete="off"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="TKT-XXXXXXXXXXXX"
-          className="w-full rounded-md border border-[#E7E5E4] bg-[#FAF9F6] px-4 py-3 font-mono text-lg uppercase tracking-wider text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#111111]"
-        />
-        <button
-          type="submit"
-          disabled={submitting || !code.trim()}
-          className="w-full rounded-md bg-[#111111] px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-[#292524] disabled:opacity-45"
-        >
-          {submitting ? "Validating..." : "Validate & Admit"}
-        </button>
-      </form>
+        <form onSubmit={handleScan} className="space-y-3 p-6">
+          <label htmlFor="ticket-code" className="block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Ticket Code
+          </label>
+          <input
+            ref={inputRef}
+            id="ticket-code"
+            type="text"
+            autoFocus
+            autoComplete="off"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="TKT-XXXXXXXXXXXX"
+            className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 font-mono text-lg font-medium uppercase tracking-wider text-[#0F1115] placeholder:text-zinc-400 transition-colors focus:border-[#FF4D2A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FF4D2A]/20"
+          />
+          <button
+            type="submit"
+            disabled={submitting || !code.trim()}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#FF4D2A] px-4 py-3.5 text-sm font-bold text-white transition-all duration-150 hover:bg-[#E63E1C] active:scale-[0.98] disabled:opacity-45"
+          >
+            {submitting && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+            )}
+            {submitting ? "Validating..." : "Validate & Admit"}
+          </button>
+        </form>
+      </div>
 
       {networkError && (
         <div className="mt-4">
@@ -105,57 +143,58 @@ export function DoorScannerPage() {
         </div>
       )}
 
-      {/* Full-width high-contrast result banner */}
+      {/* Animated Result Banner */}
       {lastResult && (
         <div
-          key={`${lastResult.ticket_code}-${lastResult.timestamp}`}
-          className={`mt-5 flex w-full items-center gap-4 rounded-lg border p-5 ${
+          key={scanKey}
+          className={`mt-5 flex w-full items-center gap-4 rounded-2xl border p-5 ${
             lastResult.allowed
-              ? "border-[#059669] bg-[#ECFDF5] text-[#065F46]"
-              : "border-[#DC2626] bg-[#FEF2F2] text-[#991B1B]"
+              ? "animate-admit-pulse border-emerald-500 bg-[#10B981] text-white"
+              : "animate-scan-shake border-rose-500 bg-[#EF4444] text-white"
           }`}
           role="status"
         >
           {lastResult.allowed ? (
-            <CheckCircle2 className="h-8 w-8 shrink-0 text-[#059669]" strokeWidth={1.75} />
+            <CheckCircle2 className="h-9 w-9 shrink-0" strokeWidth={2} />
           ) : (
-            <ShieldAlert className="h-8 w-8 shrink-0 text-[#DC2626]" strokeWidth={1.75} />
+            <ShieldAlert className="h-9 w-9 shrink-0" strokeWidth={2} />
           )}
           <div className="min-w-0">
-            <p className="text-lg font-semibold tracking-tight">
+            <p className="text-lg font-bold tracking-tight">
               {lastResult.allowed ? "ADMITTED" : `REJECTED — ${lastResult.reason}`}
             </p>
-            <p className="mt-0.5 truncate font-mono text-xs opacity-90">
+            <p className="mt-0.5 truncate font-mono text-xs text-white/90">
+              {lastResult.eventTitle ? `${lastResult.eventTitle} · ` : ""}
               {lastResult.ticket_code} · HTTP {lastResult.httpStatus} · {lastResult.timestamp}
             </p>
           </div>
         </div>
       )}
 
-      {/* Recent scans */}
+      {/* Recent Scans Feed */}
       {history.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-sm font-semibold tracking-tight text-[#111111]">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
             Recent Scans ({history.length})
           </h2>
-          <div className="mt-2.5 overflow-hidden rounded-lg border border-[#E7E5E4] bg-white shadow-xs">
-            <ul className="divide-y divide-[#E7E5E4]">
+          <div className="mt-2.5 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white">
+            <ul className="divide-y divide-zinc-100">
               {history.map((item, idx) => (
                 <li
                   key={`${item.ticket_code}-${item.timestamp}-${idx}`}
-                  className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
+                  className="animate-fade-slide-up flex items-center justify-between gap-3 px-4 py-3 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-xs font-medium text-[#111111]">
+                    <p className="truncate font-mono text-xs font-semibold text-[#0F1115]">
                       {item.ticket_code}
                     </p>
-                    <p className="text-[11px] tabular-nums text-[#A8A29E]">{item.timestamp}</p>
+                    <p className="text-[11px] tabular-nums text-zinc-400">{item.timestamp}</p>
                   </div>
                   <span
-                    className={`shrink-0 rounded-md border px-2 py-0.5 text-[10px] font-medium tracking-wide ${
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide ${
                       item.allowed
-                        ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
-                        : "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-rose-200 bg-rose-50 text-rose-700"
                     }`}
                   >
                     {item.allowed ? "ADMITTED" : item.reason}

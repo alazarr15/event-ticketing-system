@@ -8,11 +8,14 @@ export function RoleRoute({ allow, children }: { allow: UserRole[]; children: Re
 
   if (loading) {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <div className="flex items-center gap-2.5 text-sm text-[#57534E]">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-stone-300 border-t-[#111111]" />
-          Loading session...
+      <div className="space-y-4 py-4">
+        <div className="h-8 w-48 animate-pulse rounded-md bg-zinc-200/70" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-24 animate-pulse rounded-xl bg-white border border-zinc-200/80" />
+          ))}
         </div>
+        <div className="h-56 animate-pulse rounded-xl bg-white border border-zinc-200/80" />
       </div>
     );
   }

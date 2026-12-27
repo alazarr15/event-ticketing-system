@@ -1,5 +1,6 @@
 from django.db.models import Count, Q
 from rest_framework import permissions, viewsets
+from apps.accounts.models import User
 from apps.accounts.permissions import IsEventOwner, IsOrganizer
 from apps.events.models import Event
 from apps.events.serializers import EventSerializer
@@ -29,8 +30,11 @@ class EventViewSet(viewsets.ModelViewSet):
         )
 
     def get_queryset(self):
-        # TODO: Annotate checked_in_count and scope queryset by role (Rule 3).
-        return Event.objects.filter(status=Event.Status.PUBLISHED)
+        qs = self._base_queryset()
+        user = self.request.user
+        if user.is_authenticated and user.role == User.Role.ORGANIZER:
+            return qs.filter(Q(status=Event.Status.PUBLISHED) | Q(organizer=user))
+        return qs.filter(status=Event.Status.PUBLISHED)
 
     def perform_create(self, serializer):
         serializer.save(organizer=self.request.user)

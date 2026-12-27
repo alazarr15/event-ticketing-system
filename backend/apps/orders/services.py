@@ -21,7 +21,9 @@ def purchase_tickets(*, attendee, event_id, quantity: int, simulate_payment: str
     5. If succeeded: increment tickets_sold, persist PAID order, bulk_create Ticket rows.
     """
     with transaction.atomic():
-        event = Event.objects.select_for_update().get(pk=event_id, status=Event.Status.PUBLISHED)
+        event = Event.objects.select_for_update().get(pk=event_id)
+        if event.status != Event.Status.PUBLISHED:
+            raise Event.DoesNotExist("Event is not published.")
         if event.tickets_sold + quantity > event.capacity:
             raise InsufficientTicketsError("Not enough tickets remaining.")
 

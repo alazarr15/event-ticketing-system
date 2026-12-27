@@ -65,4 +65,36 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full ERD, concurrency
 - **Single-use check-in via atomic conditional update + audit log**: Checking in a ticket atomically transitions `status` from `VALID` to `USED` and records `checked_in_at`. Every scan attempt (allowed or refused) is logged in `CheckInLog`.
 - **Stateless JWT Auth (`SimpleJWT`) + RBAC**: Clean separation of `ORGANIZER`, `ATTENDEE`, and `DOOR_STAFF` roles enforced on the backend via DRF permission classes and scoped querysets.
 
---
+
+---
+
+## What Is Unfinished
+
+All core requirements, role flows, and invariant tests are complete. The following items were intentionally scoped out for this delivery:
+
+- **In-browser camera QR scanning:** `DoorScannerPage` currently supports fast manual/USB-scanner code entry; integrating a live webcam QR decoder (e.g., `html5-qrcode`) is left as a next step.
+- **Route-level loading guard:** `RoleRoute.tsx` can be enhanced with a dedicated loading skeleton while `AuthContext` hydrates on hard refresh.
+- **Email/PDF ticket delivery:** Tickets are viewed in-app on `MyTicketsPage` rather than emailed as PDFs.
+- **Real payment gateway & webhook handling:** Payments are simulated (`succeed` / `fail`) as specified in the brief.
+
+---
+
+## Production Readiness Roadmap
+
+### Scenario 1: One Week to Make It Production-Ready (Prioritized)
+
+1. **Real Payment Gateway + Idempotency Keys (Stripe / Telebirr / Chapa)** — Replace simulated payments with a webhook-verified payment flow and idempotent order keys so network retries never double-charge or double-issue tickets.
+2. **Production WSGI/ASGI Server, HTTPS & Secret Management** — Switch from Django's dev server to Gunicorn/Uvicorn behind Nginx with TLS, `DJANGO_DEBUG=False`, strict `ALLOWED_HOSTS`/CORS, and managed secrets.
+3. **Rate Limiting & Security Hardening** — Add DRF throttling on `/auth/login/`, `/orders/`, and `/checkin/scan/` to prevent brute-force credential stuffing, ticket-code guessing, and bot scalping.
+4. **Transactional Email + Signed QR Payloads** — Send ticket confirmation emails via an async queue (Celery/Redis) and HMAC-sign QR payloads so codes cannot be forged or enumerated.
+5. **Automated Backups, Logging & Health Monitoring** — Enable automated PostgreSQL point-in-time backups, structured JSON logging, and Sentry error tracking for immediate incident visibility.
+6. **Camera QR Scanner & Mobile Gate Polish** — Add in-browser camera QR decoding on `DoorScannerPage` so door staff can scan directly from phones without external hardware.
+
+### Scenario 2: Three Months to Make It Enterprise-Standard (Prioritized)
+
+1. **High-Concurrency Checkout Queue & Temporary Seat Holds** — Introduce Redis-backed temporary ticket reservations (e.g., 10-minute checkout holds) and read replicas to handle viral flash sales without database lock contention.
+2. **Offline-First Door Check-In Sync** — Build a PWA/offline cache for `DoorScannerPage` with conflict-resilient background sync so venue gates keep moving even when venue Wi-Fi drops.
+3. **Multi-Tier Ticketing, Promo Codes & Refunds** — Support VIP/Early-Bird/General tiers, discount codes, partial/full refunds, and ticket transfers between attendees with full financial audit trails.
+4. **Multi-Tenant Organizations & Granular RBAC** — Allow companies to manage multiple organizers, assign door staff to specific events only, and enforce per-event scoping.
+5. **Real-Time Analytics & Live Gate Telemetry** — Add WebSocket/SSE dashboards for organizers showing live check-in velocity, peak entry times, revenue breakdowns, and CSV/accounting exports.
+6. **CI/CD Pipeline, Load Testing & Observability** — Automate linting, `pytest`, Docker image builds, zero-downtime blue/green deployments, Locust/k6 load tests, and OpenTelemetry metrics/tracing.

@@ -60,5 +60,15 @@ def validate_and_checkin(*, staff_user, code: str) -> CheckInResult:
             )
             return CheckInResult(allowed=False, reason="TICKET_CANCELLED", ticket=ticket)
 
-        # TODO: Handle ADMITTED branch.
-        raise NotImplementedError("Implement atomic single-use ticket check-in")
+        ticket.status = Ticket.Status.USED
+        ticket.checked_in_at = timezone.now()
+        ticket.checked_in_by = staff_user
+        ticket.save(update_fields=["status", "checked_in_at", "checked_in_by"])
+        CheckInLog.objects.create(
+            ticket=ticket,
+            submitted_code=code,
+            scanned_by=staff_user,
+            allowed=True,
+            reason="ADMITTED",
+        )
+        return CheckInResult(allowed=True, reason="ADMITTED", ticket=ticket)

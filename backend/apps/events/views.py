@@ -1,5 +1,7 @@
 from django.db.models import Count, Q
 from rest_framework import permissions, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from apps.accounts.models import User
 from apps.accounts.permissions import IsEventOwner, IsOrganizer
 from apps.events.models import Event
@@ -38,3 +40,9 @@ class EventViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(organizer=self.request.user)
+
+    @action(detail=False, methods=["get"], url_path="mine", permission_classes=[IsOrganizer])
+    def mine(self, request):
+        queryset = self._base_queryset().filter(organizer=request.user)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)

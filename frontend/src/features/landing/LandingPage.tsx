@@ -368,14 +368,6 @@ export function LandingPage() {
           <Link to="/register" className="transition-colors hover:text-[#0F1115]">
             Register
           </Link>
-          <a
-            href="http://localhost:8000/api/docs/"
-            target="_blank"
-            rel="noreferrer"
-            className="transition-colors hover:text-[#0F1115]"
-          >
-            API Docs
-          </a>
         </nav>
       </footer>
     </div>

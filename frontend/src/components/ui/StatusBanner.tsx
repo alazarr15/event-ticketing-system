@@ -1,3 +1,5 @@
+import { AlertCircle, CheckCircle2, Info } from "lucide-react";
+
 export function StatusBanner({
   tone,
   title,
@@ -7,16 +9,31 @@ export function StatusBanner({
   title: string;
   message?: string;
 }) {
-  const styles = {
-    success: "bg-emerald-50 border-emerald-200 text-emerald-900",
-    error: "bg-rose-50 border-rose-200 text-rose-900",
-    info: "bg-neutral-100 border-neutral-200 text-neutral-900",
+  const config = {
+    success: {
+      styles: "bg-emerald-50/90 border-emerald-200 text-emerald-950",
+      icon: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />,
+    },
+    error: {
+      styles: "bg-rose-50/90 border-rose-200 text-rose-950",
+      icon: <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />,
+    },
+    info: {
+      styles: "bg-neutral-100 border-neutral-200 text-neutral-900",
+      icon: <Info className="h-5 w-5 shrink-0 text-neutral-600" />,
+    },
   }[tone];
 
   return (
-    <div className={`rounded-lg border p-4 ${styles}`} role="status">
-      <p className="font-semibold">{title}</p>
-      {message && <p className="text-sm mt-1 opacity-90">{message}</p>}
+    <div
+      className={`animate-status-flash flex items-start gap-3 rounded-xl border p-4 ${config.styles}`}
+      role="status"
+    >
+      {config.icon}
+      <div className="min-w-0">
+        <p className="text-sm font-semibold leading-snug">{title}</p>
+        {message && <p className="mt-0.5 text-xs leading-relaxed opacity-85">{message}</p>}
+      </div>
     </div>
   );
 }

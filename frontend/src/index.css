@@ -1,1 +1,254 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-ev-ink: #111110;
+  --color-ev-paper: #faf9f7;
+  --color-ev-line: #e7e4df;
+  --color-ev-accent: #ff4d29;
+  --color-ev-accent-dark: #e03c1b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #faf9f7;
+    color: #111110;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Subtle dot-grid texture for hero & dark bands */
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(17, 17, 16, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-dot-grid-dark {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+/* Smooth page enter */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered hero rise */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-rise {
+  animation: heroRise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-delay-1 {
+  animation-delay: 80ms;
+}
+.hero-delay-2 {
+  animation-delay: 160ms;
+}
+.hero-delay-3 {
+  animation-delay: 240ms;
+}
+.hero-delay-4 {
+  animation-delay: 320ms;
+}
+
+/* Modal pop */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Floating ambient motion for hero ticket */
+@keyframes ticketFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(1deg);
+  }
+}
+
+.animate-ticket-float {
+  animation: ticketFloat 6.5s ease-in-out infinite;
+}
+
+/* Gentle holographic shimmer sweep */
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmerSweep 5s ease-in-out infinite;
+}
+
+/* Seamless marquee */
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 32s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Door scanner laser sweep */
+@keyframes scanBeam {
+  0%,
+  100% {
+    top: 8%;
+    opacity: 0.7;
+  }
+  50% {
+    top: 86%;
+    opacity: 1;
+  }
+}
+
+.animate-scan-beam {
+  animation: scanBeam 2.4s ease-in-out infinite;
+}
+
+/* Status flash pop */
+@keyframes statusFlash {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-status-flash {
+  animation: statusFlash 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Ambient pulsing glow */
+@keyframes orbPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.7;
+  }
+}
+
+.animate-orb {
+  animation: orbPulse 9s ease-in-out infinite;
+}
+
+/* Scroll reveal helper */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Physical ticket notch cutouts */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: relative;
+}
+
+.ticket-notch-left::before,
+.ticket-notch-left::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background-color: #faf9f7;
+  border: 1px solid #e7e4df;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.ticket-notch-left::before {
+  left: -10px;
+}
+
+.ticket-notch-left::after {
+  right: -10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .hero-rise,
+  .animate-ticket-float,
+  .animate-shimmer,
+  .animate-marquee,
+  .animate-scan-beam,
+  .animate-orb,
+  .animate-modal-pop,
+  .animate-status-flash {
+    animation: none !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

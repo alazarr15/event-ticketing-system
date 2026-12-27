@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/layout/AppShell";
 import { RoleRoute } from "./components/guards/RoleRoute";
+import { LandingPage } from "./features/landing/LandingPage";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { EventCatalogPage } from "./features/attendee/EventCatalogPage";
@@ -13,7 +14,8 @@ export default function App() {
   return (
     <AppShell>
       <Routes>
-        <Route path="/" element={<EventCatalogPage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/events" element={<EventCatalogPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
 

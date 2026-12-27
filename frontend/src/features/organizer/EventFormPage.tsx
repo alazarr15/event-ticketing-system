@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Calendar, MapPin } from "lucide-react";
 import { StatusBanner } from "../../components/ui/StatusBanner";
 import { apiRequest } from "../../lib/apiClient";
 import type { EventItem } from "../../types/api";
@@ -113,165 +114,220 @@ export function EventFormPage() {
   };
 
   return (
-    <section className="max-w-lg mx-auto">
-      <div className="flex items-center justify-between gap-3">
+    <section>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <Link
+            to="/organizer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 transition hover:text-[#111110]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to dashboard
+          </Link>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-[#111110]">
             {isEditing ? "Edit Event" : "Create Event"}
           </h1>
-          <p className="text-sm text-neutral-600 mt-1">
-            Configure details and choose whether to save as draft or publish immediately.
+          <p className="mt-1 text-sm text-neutral-600">
+            Save privately as a draft or publish straight to the evtick catalog.
           </p>
         </div>
-        <Link to="/organizer" className="text-sm text-neutral-600 underline hover:text-neutral-900">
-          Back
-        </Link>
       </div>
 
       {error && (
-        <div className="mt-4">
+        <div className="mt-5">
           <StatusBanner tone="error" title="Could not save event" message={error} />
         </div>
       )}
 
       {loading ? (
-        <p className="mt-8 text-sm text-neutral-500">Loading event...</p>
+        <div className="mt-7 h-72 animate-pulse rounded-3xl border border-[#E7E4DF] bg-white" />
       ) : (
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4 rounded-xl border border-neutral-200 bg-white p-6">
-          <div>
-            <label htmlFor="event-title" className="block text-sm font-medium text-neutral-800">
-              Title
-            </label>
-            <input
-              id="event-title"
-              type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-              placeholder="Summer Tech Conference"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="event-description" className="block text-sm font-medium text-neutral-800">
-              Description
-            </label>
-            <textarea
-              id="event-description"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-              placeholder="Short summary for attendees"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="event-venue" className="block text-sm font-medium text-neutral-800">
-              Venue
-            </label>
-            <input
-              id="event-venue"
-              type="text"
-              required
-              value={venue}
-              onChange={(e) => setVenue(e.target.value)}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-              placeholder="City Convention Center"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="event-starts-at" className="block text-sm font-medium text-neutral-800">
-              Starts at
-            </label>
-            <input
-              id="event-starts-at"
-              type="datetime-local"
-              required
-              value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
-              className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="event-price" className="block text-sm font-medium text-neutral-800">
-                Price (USD)
-              </label>
-              <input
-                id="event-price"
-                type="number"
-                step="0.01"
-                min="0"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="event-capacity" className="block text-sm font-medium text-neutral-800">
-                Capacity
-              </label>
-              <input
-                id="event-capacity"
-                type="number"
-                min="1"
-                step="1"
-                required
-                value={capacity}
-                onChange={(e) => setCapacity(e.target.value)}
-                className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm focus:border-neutral-900 focus:outline-none focus:ring-1 focus:ring-neutral-900"
-              />
-            </div>
-          </div>
-
-          <fieldset>
-            <legend className="block text-sm font-medium text-neutral-800">Status</legend>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {(["DRAFT", "PUBLISHED"] as const).map((option) => (
-                <label
-                  key={option}
-                  className={`cursor-pointer rounded-md border px-3 py-2 text-center text-sm font-medium ${
-                    status === option
-                      ? option === "PUBLISHED"
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-900"
-                        : "border-amber-600 bg-amber-50 text-amber-900"
-                      : "border-neutral-300 text-neutral-700"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="status"
-                    value={option}
-                    checked={status === option}
-                    onChange={() => setStatus(option)}
-                    className="sr-only"
-                  />
-                  {option === "PUBLISHED" ? "Published" : "Draft"}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
+        <div className="mt-7 grid gap-8 lg:grid-cols-12">
+          {/* Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-4 rounded-3xl border border-[#E7E4DF] bg-white p-6 sm:p-8 lg:col-span-7"
           >
-            {submitting
-              ? "Saving..."
-              : isEditing
-                ? "Save changes"
-                : status === "PUBLISHED"
-                  ? "Create & publish event"
-                  : "Save as draft"}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="event-title" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                Title
+              </label>
+              <input
+                id="event-title"
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+                placeholder="Summer Rooftop Sessions"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="event-description" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                Description
+              </label>
+              <textarea
+                id="event-description"
+                rows={3}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+                placeholder="Tell attendees what makes this night unforgettable."
+              />
+            </div>
+
+            <div>
+              <label htmlFor="event-venue" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                Venue
+              </label>
+              <input
+                id="event-venue"
+                type="text"
+                required
+                value={venue}
+                onChange={(e) => setVenue(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+                placeholder="Skylight Terrace, Addis Ababa"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="event-starts-at" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                Starts at
+              </label>
+              <input
+                id="event-starts-at"
+                type="datetime-local"
+                required
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="event-price" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                  Price (USD)
+                </label>
+                <input
+                  id="event-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  value={price}
+                  onChange={(e) => setPrice(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 font-mono text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="event-capacity" className="block text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                  Capacity
+                </label>
+                <input
+                  id="event-capacity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  value={capacity}
+                  onChange={(e) => setCapacity(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#E7E4DF] bg-[#FAF9F7] px-3.5 py-2.5 font-mono text-sm transition focus:border-[#111110] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+                />
+              </div>
+            </div>
+
+            <fieldset>
+              <legend className="text-xs font-semibold uppercase tracking-wide text-neutral-600">
+                Visibility
+              </legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["DRAFT", "PUBLISHED"] as const).map((option) => (
+                  <label
+                    key={option}
+                    className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm font-semibold transition ${
+                      status === option
+                        ? option === "PUBLISHED"
+                          ? "border-emerald-600 bg-emerald-50 text-emerald-900"
+                          : "border-amber-500 bg-amber-50 text-amber-900"
+                        : "border-[#E7E4DF] text-neutral-600 hover:bg-[#FAF9F7]"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="status"
+                      value={option}
+                      checked={status === option}
+                      onChange={() => setStatus(option)}
+                      className="sr-only"
+                    />
+                    {option === "PUBLISHED" ? "Published" : "Draft (Private)"}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-full bg-[#111110] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FF4D29] disabled:opacity-50"
+            >
+              {submitting
+                ? "Saving..."
+                : isEditing
+                  ? "Save changes"
+                  : status === "PUBLISHED"
+                    ? "Create & publish event"
+                    : "Save as draft"}
+            </button>
+          </form>
+
+          {/* Live preview */}
+          <div className="lg:col-span-5">
+            <div className="sticky top-24">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-neutral-500">
+                Live catalog preview
+              </p>
+              <div className="overflow-hidden rounded-2xl border border-[#E7E4DF] bg-white shadow-lg">
+                <div className="flex h-40 flex-col justify-between bg-gradient-to-br from-[#111110] via-[#28211E] to-[#FF4D29]/85 p-5 text-white">
+                  <div className="flex items-center justify-between">
+                    <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-xs">
+                      {status === "PUBLISHED" ? "Live" : "Draft"}
+                    </span>
+                    <span className="font-mono text-sm font-semibold">
+                      ${Number(price || 0).toFixed(2)}
+                    </span>
+                  </div>
+                  <p className="inline-flex items-center gap-1.5 font-mono text-xs text-white/85">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {startsAt ? new Date(startsAt).toLocaleString() : "Pick a date & time"}
+                  </p>
+                </div>
+                <div className="p-5">
+                  <h2 className="text-lg font-bold tracking-tight text-[#111110]">
+                    {title.trim() || "Your event title"}
+                  </h2>
+                  <p className="mt-1 inline-flex items-center gap-1 text-xs text-neutral-500">
+                    <MapPin className="h-3.5 w-3.5" />
+                    {venue.trim() || "Venue location"}
+                  </p>
+                  <p className="mt-2.5 line-clamp-2 text-sm text-neutral-600">
+                    {description.trim() || "Your event description will appear here."}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3 text-xs">
+                    <span className="font-semibold text-emerald-700">
+                      {Number(capacity) || 0} seats available
+                    </span>
+                    <span className="font-mono text-neutral-400">evtick</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

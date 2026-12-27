@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from django.db import transaction
 from django.utils import timezone
 from apps.checkin.models import CheckInLog
+from apps.events.models import Event
 from apps.orders.models import Ticket
 
 
@@ -35,5 +36,29 @@ def validate_and_checkin(*, staff_user, code: str) -> CheckInResult:
             )
             return CheckInResult(allowed=False, reason="TICKET_NOT_FOUND", ticket=None)
 
-        # TODO: Handle ALREADY_CHECKED_IN, TICKET_CANCELLED, and ADMITTED branches.
+        if ticket.status == Ticket.Status.USED:
+            CheckInLog.objects.create(
+                ticket=ticket,
+                submitted_code=code,
+                scanned_by=staff_user,
+                allowed=False,
+                reason="ALREADY_CHECKED_IN",
+            )
+            return CheckInResult(allowed=False, reason="ALREADY_CHECKED_IN", ticket=ticket)
+
+        if (
+            ticket.status == Ticket.Status.CANCELLED
+            or ticket.event.status != Event.Status.PUBLISHED
+            or ticket.status != Ticket.Status.VALID
+        ):
+            CheckInLog.objects.create(
+                ticket=ticket,
+                submitted_code=code,
+                scanned_by=staff_user,
+                allowed=False,
+                reason="TICKET_CANCELLED",
+            )
+            return CheckInResult(allowed=False, reason="TICKET_CANCELLED", ticket=ticket)
+
+        # TODO: Handle ADMITTED branch.
         raise NotImplementedError("Implement atomic single-use ticket check-in")

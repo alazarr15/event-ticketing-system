@@ -1,32 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Copy, Ticket } from "lucide-react";
+import { Calendar, Check, Copy, MapPin, Ticket } from "lucide-react";
 import { StatusBanner } from "../../components/ui/StatusBanner";
 import { apiRequest } from "../../lib/apiClient";
-import type { TicketItem } from "../../types/api";
+import type { EventItem, TicketItem } from "../../types/api";
 
 type FilterTab = "ALL" | "VALID" | "USED";
 
 function StatusBadge({ status }: { status: TicketItem["status"] }) {
   const config = {
     VALID: {
-      label: "Active",
-      className: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      label: "ACTIVE",
+      className: "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]",
     },
     USED: {
-      label: "Checked In",
-      className: "bg-neutral-100 text-neutral-700 border-neutral-300",
+      label: "CHECKED IN",
+      className: "border-[#E7E5E4] bg-stone-100 text-[#57534E]",
     },
     CANCELLED: {
-      label: "Cancelled",
-      className: "bg-rose-50 text-rose-800 border-rose-200",
+      label: "CANCELLED",
+      className: "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]",
     },
   }[status];
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${config.className}`}
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[10px] font-medium tracking-wide ${config.className}`}
     >
       {config.label}
     </span>
@@ -35,17 +35,26 @@ function StatusBadge({ status }: { status: TicketItem["status"] }) {
 
 export function MyTicketsPage() {
   const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [eventsById, setEventsById] = useState<Record<string, EventItem>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<FilterTab>("ALL");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const loadTickets = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiRequest<TicketItem[]>("/tickets/mine/");
-      setTickets(data);
+      const [ticketData, eventData] = await Promise.all([
+        apiRequest<TicketItem[]>("/tickets/mine/"),
+        apiRequest<EventItem[]>("/events/").catch(() => [] as EventItem[]),
+      ]);
+      setTickets(ticketData);
+      const map: Record<string, EventItem> = {};
+      for (const ev of eventData) {
+        map[ev.id] = ev;
+      }
+      setEventsById(map);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load tickets.");
     } finally {
@@ -54,8 +63,8 @@ export function MyTicketsPage() {
   }, []);
 
   useEffect(() => {
-    void loadTickets();
-  }, [loadTickets]);
+    void loadData();
+  }, [loadData]);
 
   const filtered = useMemo(() => {
     if (tab === "ALL") return tickets;
@@ -79,29 +88,22 @@ export function MyTicketsPage() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF4D29]">
-            evtick wallet
-          </p>
-          <h1 className="mt-1.5 text-3xl font-extrabold tracking-[-0.03em] text-[#111110]">
-            My Tickets
-          </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            Present your QR pass or copy the ticket code for single-use gate admission.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">My Tickets</h1>
+          <p className="mt-1 text-sm text-[#57534E]">
+            Show your QR code or copy the ticket code for door check-in.
           </p>
         </div>
 
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 rounded-full border border-[#E7E4DF] bg-white px-4 py-2 text-sm font-semibold text-[#111110] transition hover:border-[#111110]"
+          className="rounded-md border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-stone-50"
         >
           Browse Events
-          <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      {/* Filter pills */}
       {tickets.length > 0 && (
-        <div className="mt-6 inline-flex rounded-full border border-[#E7E4DF] bg-white p-1">
+        <div className="mt-6 inline-flex rounded-md border border-[#E7E5E4] bg-white p-0.5">
           {(
             [
               ["ALL", `All (${tickets.length})`],
@@ -113,10 +115,10 @@ export function MyTicketsPage() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-sm px-3 py-1.5 text-xs font-medium tabular-nums transition-colors ${
                 tab === key
-                  ? "bg-[#111110] text-white"
-                  : "text-neutral-600 hover:text-[#111110]"
+                  ? "bg-[#111111] text-white"
+                  : "text-[#57534E] hover:text-[#111111]"
               }`}
             >
               {label}
@@ -132,110 +134,111 @@ export function MyTicketsPage() {
       )}
 
       {loading ? (
-        <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-2xl border border-[#E7E4DF] bg-white" />
+            <div key={i} className="h-44 animate-pulse rounded-lg border border-[#E7E5E4] bg-white" />
           ))}
         </div>
       ) : tickets.length === 0 ? (
-        <div className="mt-8 rounded-3xl border border-dashed border-[#D8D4CE] bg-white p-12 text-center">
-          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FAF9F7] text-[#FF4D29] ring-1 ring-[#E7E4DF]">
-            <Ticket className="h-6 w-6" />
-          </span>
-          <h2 className="mt-4 text-lg font-bold text-[#111110]">Your wallet is empty</h2>
-          <p className="mt-1 text-sm text-neutral-500">Grab a ticket to see your QR pass here.</p>
+        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-12 text-center">
+          <Ticket className="mx-auto h-6 w-6 text-[#A8A29E]" strokeWidth={1.75} />
+          <p className="mt-3 text-sm font-medium text-[#111111]">No tickets yet</p>
+          <p className="mt-1 text-xs text-[#57534E]">
+            Purchase tickets from the catalog to see your passes here.
+          </p>
           <Link
             to="/events"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#111110] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#FF4D29]"
+            className="mt-4 inline-block rounded-md bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292524]"
           >
-            Explore events
-            <ArrowRight className="h-4 w-4" />
+            Browse Events
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[#D8D4CE] bg-white p-8 text-center text-sm text-neutral-500">
-          No tickets in this tab yet.
+        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-8 text-center text-sm text-[#57534E]">
+          No tickets match this filter.
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {filtered.map((ticket) => {
+            const eventMeta = eventsById[ticket.event];
             const isUsed = ticket.status === "USED";
+
             return (
               <article
                 key={ticket.id}
-                className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300 sm:flex-row ${
-                  isUsed
-                    ? "border-[#E7E4DF] opacity-85"
-                    : "border-[#E7E4DF] hover:-translate-y-1 hover:border-[#111110]/25 hover:shadow-[0_18px_40px_-20px_rgba(17,17,16,0.2)]"
-                }`}
+                className="flex flex-col overflow-hidden rounded-lg border border-[#E7E5E4] bg-white shadow-xs sm:flex-row"
               >
-                {/* Left details */}
+                {/* Left boarding-pass details */}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FF4D29]">
-                        evtick pass
-                      </span>
+                    <div className="flex items-start justify-between gap-3">
+                      <h2 className="text-base font-semibold tracking-tight text-[#111111]">
+                        {ticket.event_title}
+                      </h2>
                       <StatusBadge status={ticket.status} />
                     </div>
-                    <h2 className="mt-2.5 text-lg font-bold tracking-tight text-[#111110]">
-                      {ticket.event_title}
-                    </h2>
-                  </div>
 
-                  <div className="mt-5 flex flex-wrap items-end justify-between gap-3 border-t border-neutral-100 pt-3">
-                    <div>
-                      <p className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
-                        Ticket code
-                      </p>
-                      <p className="font-mono text-sm font-semibold tracking-wider text-[#111110]">
-                        {ticket.code}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => void handleCopy(ticket)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E4DF] bg-[#FAF9F7] px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-[#111110] hover:text-[#111110]"
-                    >
-                      {copiedId === ticket.id ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" />
-                          Copy
-                        </>
+                    <dl className="mt-3 space-y-1.5 text-xs text-[#57534E]">
+                      {eventMeta?.starts_at && (
+                        <div className="flex items-center gap-1.5">
+                          <Calendar className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" strokeWidth={1.75} />
+                          <dd>{new Date(eventMeta.starts_at).toLocaleString()}</dd>
+                        </div>
                       )}
-                    </button>
+                      {eventMeta?.venue && (
+                        <div className="flex items-center gap-1.5">
+                          <MapPin className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" strokeWidth={1.75} />
+                          <dd>{eventMeta.venue}</dd>
+                        </div>
+                      )}
+                    </dl>
                   </div>
 
-                  {ticket.checked_in_at && (
-                    <p className="mt-2 text-xs text-neutral-500">
-                      Checked in: {new Date(ticket.checked_in_at).toLocaleString()}
-                    </p>
-                  )}
+                  <div className="mt-5 border-t border-[#E7E5E4] pt-3">
+                    {ticket.checked_in_at ? (
+                      <p className="text-xs text-[#57534E]">
+                        Checked in {new Date(ticket.checked_in_at).toLocaleString()}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-[#A8A29E]">Single-use admission pass</p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Perforated divider */}
-                <div className="hidden w-px border-l border-dashed border-[#D8D4CE] sm:block" />
-                <div className="border-t border-dashed border-[#D8D4CE] sm:hidden" />
+                <div className="hidden w-px border-l border-dashed border-[#E7E5E4] sm:block" />
+                <div className="border-t border-dashed border-[#E7E5E4] sm:hidden" />
 
                 {/* Right QR stub */}
-                <div className="flex flex-col items-center justify-center bg-[#FAF9F7] p-5 sm:w-44">
-                  <div className="rounded-2xl border border-[#E7E4DF] bg-white p-2.5 shadow-xs">
+                <div className="flex flex-col items-center justify-center bg-[#FAF9F6] p-5 sm:w-48">
+                  <div className="rounded-md border border-[#E7E5E4] bg-white p-2.5">
                     <QRCodeSVG
                       value={ticket.code}
                       size={104}
                       level="M"
-                      fgColor={isUsed ? "#737373" : "#111110"}
+                      fgColor={isUsed ? "#78716C" : "#111111"}
                     />
                   </div>
-                  <p className="mt-2 text-[10px] font-medium uppercase tracking-wider text-neutral-400">
-                    {isUsed ? "Redeemed" : "Scan at door"}
+                  <p className="mt-2.5 font-mono text-xs font-medium tracking-wider text-[#111111]">
+                    {ticket.code}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopy(ticket)}
+                    className="mt-2 inline-flex items-center gap-1 rounded-md border border-[#E7E5E4] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] transition-colors hover:bg-stone-50"
+                  >
+                    {copiedId === ticket.id ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#059669]" strokeWidth={1.75} />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        Copy Code
+                      </>
+                    )}
+                  </button>
                 </div>
               </article>
             );

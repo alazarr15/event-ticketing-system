@@ -11,28 +11,28 @@ export function StatusBanner({
 }) {
   const config = {
     success: {
-      styles: "bg-emerald-50/90 border-emerald-200 text-emerald-950",
-      icon: <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />,
+      styles: "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]",
+      icon: <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" strokeWidth={1.75} />,
     },
     error: {
-      styles: "bg-rose-50/90 border-rose-200 text-rose-950",
-      icon: <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />,
+      styles: "bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]",
+      icon: <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" strokeWidth={1.75} />,
     },
     info: {
-      styles: "bg-neutral-100 border-neutral-200 text-neutral-900",
-      icon: <Info className="h-5 w-5 shrink-0 text-neutral-600" />,
+      styles: "bg-stone-100 border-[#E7E5E4] text-[#111111]",
+      icon: <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#57534E]" strokeWidth={1.75} />,
     },
   }[tone];
 
   return (
     <div
-      className={`animate-status-flash flex items-start gap-3 rounded-xl border p-4 ${config.styles}`}
+      className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-3 ${config.styles}`}
       role="status"
     >
       {config.icon}
       <div className="min-w-0">
-        <p className="text-sm font-semibold leading-snug">{title}</p>
-        {message && <p className="mt-0.5 text-xs leading-relaxed opacity-85">{message}</p>}
+        <p className="text-sm font-medium leading-snug">{title}</p>
+        {message && <p className="mt-0.5 text-xs leading-relaxed opacity-90">{message}</p>}
       </div>
     </div>
   );

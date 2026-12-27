@@ -1,15 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Calendar,
-  MapPin,
-  Minus,
-  Plus,
-  Search,
-  Ticket,
-  X,
-} from "lucide-react";
+import { MapPin, Minus, Plus, Search, Ticket, X } from "lucide-react";
 import { StatusBanner } from "../../components/ui/StatusBanner";
 import { useAuth } from "../../context/AuthContext";
 import { apiRequest } from "../../lib/apiClient";
@@ -24,14 +15,16 @@ type PurchaseFeedback = {
   status: number;
 };
 
-type FilterMode = "ALL" | "AVAILABLE" | "FAST";
+type FilterMode = "ALL" | "AVAILABLE" | "LOW";
 
-const CARD_GRADIENTS = [
-  "from-[#111110] via-[#261E1B] to-[#FF4D29]/85",
-  "from-[#0F2421] via-[#134E4A] to-[#0D9488]/80",
-  "from-[#1C1917] via-[#443326] to-[#D97706]/80",
-  "from-[#171717] via-[#2B253A] to-[#6366F1]/75",
-];
+function formatDateParts(iso: string) {
+  const date = new Date(iso);
+  return {
+    month: date.toLocaleString("en-US", { month: "short" }).toUpperCase(),
+    day: date.toLocaleString("en-US", { day: "2-digit" }),
+    time: date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+  };
+}
 
 export function EventCatalogPage() {
   const { user } = useAuth();
@@ -75,9 +68,9 @@ export function EventCatalogPage() {
         event.description.toLowerCase().includes(q);
       if (!matchesQuery) return false;
       if (filter === "AVAILABLE") return event.tickets_remaining > 0;
-      if (filter === "FAST") {
+      if (filter === "LOW") {
         const ratio = event.tickets_remaining / Math.max(1, event.capacity);
-        return event.tickets_remaining > 0 && ratio <= 0.35;
+        return event.tickets_remaining > 0 && ratio <= 0.25;
       }
       return true;
     });
@@ -130,8 +123,8 @@ export function EventCatalogPage() {
         setFeedback({
           tone: "success",
           status: 201,
-          title: "Order confirmed (201)",
-          message: `Order ${data.order_id?.slice(0, 8) ?? ""} is ${data.status ?? "PAID"}. Your QR passes are ready in My Tickets.`,
+          title: "Order confirmed",
+          message: `Order ${data.order_id?.slice(0, 8) ?? ""} marked ${data.status ?? "PAID"}. Your tickets are ready in My Tickets.`,
         });
         await loadEvents();
       } else if (res.status === 402) {
@@ -139,15 +132,14 @@ export function EventCatalogPage() {
           tone: "error",
           status: 402,
           title: "Payment declined (402)",
-          message:
-            data.detail || "Simulated payment failed. No tickets were issued and inventory is unchanged.",
+          message: data.detail || "No tickets were issued and inventory remains unchanged.",
         });
       } else if (res.status === 409) {
         setFeedback({
           tone: "error",
           status: 409,
           title: "Sold out / conflict (409)",
-          message: data.detail || "Capacity was reached before your order completed.",
+          message: data.detail || "Not enough tickets remaining to complete this order.",
         });
         await loadEvents();
       } else {
@@ -172,59 +164,56 @@ export function EventCatalogPage() {
 
   return (
     <section>
-      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#FF4D29]">
-            evtick live drops
-          </p>
-          <h1 className="mt-1.5 text-3xl font-extrabold tracking-[-0.03em] text-[#111110] sm:text-4xl">
-            Upcoming events
-          </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            Real-time seat availability straight from PostgreSQL.
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Events</h1>
+          <p className="mt-1 text-sm text-[#57534E]">
+            Browse published events with live remaining capacity.
           </p>
         </div>
         {user?.role === "ATTENDEE" && (
           <Link
             to="/tickets"
-            className="inline-flex items-center gap-2 rounded-full border border-[#E7E4DF] bg-white px-4 py-2 text-sm font-semibold text-[#111110] transition hover:border-[#111110]"
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#E7E5E4] bg-white px-3.5 py-2 text-sm font-medium text-[#111111] transition-colors hover:bg-stone-50"
           >
-            <Ticket className="h-4 w-4 text-[#FF4D29]" />
+            <Ticket className="h-4 w-4" strokeWidth={1.75} />
             My Tickets
           </Link>
         )}
       </div>
 
-      {/* Search & Filter bar */}
+      {/* Search & filters */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-md flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <div className="relative max-w-sm flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]"
+            strokeWidth={1.75}
+          />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, venue, or vibe..."
-            className="w-full rounded-full border border-[#E7E4DF] bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-[#111110] focus:outline-none focus:ring-2 focus:ring-[#111110]/10"
+            placeholder="Search events or venues..."
+            className="w-full rounded-md border border-[#E7E5E4] bg-white py-2 pl-9 pr-3 text-sm text-[#111111] placeholder:text-[#A8A29E] focus:border-[#111111] focus:outline-none focus:ring-1 focus:ring-[#111111]"
           />
         </div>
 
-        <div className="inline-flex self-start rounded-full border border-[#E7E4DF] bg-white p-1">
+        <div className="inline-flex self-start rounded-md border border-[#E7E5E4] bg-white p-0.5">
           {(
             [
               ["ALL", "All"],
               ["AVAILABLE", "Available"],
-              ["FAST", "Selling fast"],
+              ["LOW", "Low Stock"],
             ] as [FilterMode, string][]
           ).map(([key, label]) => (
             <button
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-colors ${
                 filter === key
-                  ? "bg-[#111110] text-white"
-                  : "text-neutral-600 hover:text-[#111110]"
+                  ? "bg-[#111111] text-white"
+                  : "text-[#57534E] hover:text-[#111111]"
               }`}
             >
               {label}
@@ -240,136 +229,128 @@ export function EventCatalogPage() {
       )}
 
       {loading ? (
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="h-80 animate-pulse rounded-2xl border border-[#E7E4DF] bg-white p-5"
-            >
-              <div className="h-32 rounded-xl bg-neutral-100" />
-              <div className="mt-4 h-5 w-2/3 rounded bg-neutral-100" />
-              <div className="mt-2 h-3 w-full rounded bg-neutral-100" />
-              <div className="mt-6 h-10 rounded-full bg-neutral-100" />
-            </div>
+              className="h-56 animate-pulse rounded-lg border border-[#E7E5E4] bg-white p-5"
+            />
           ))}
         </div>
       ) : filteredEvents.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-[#D8D4CE] bg-white p-12 text-center">
-          <p className="text-sm font-medium text-neutral-700">No matching published events found.</p>
-          {query && (
+        <div className="mt-6 rounded-lg border border-dashed border-[#E7E5E4] bg-white p-10 text-center">
+          <p className="text-sm font-medium text-[#111111]">No matching events found.</p>
+          {(query || filter !== "ALL") && (
             <button
               type="button"
               onClick={() => {
                 setQuery("");
                 setFilter("ALL");
               }}
-              className="mt-3 text-xs font-semibold text-[#FF4D29] underline"
+              className="mt-2 text-xs font-medium text-[#57534E] underline underline-offset-2 hover:text-[#111111]"
             >
-              Clear search & filters
+              Reset filters
             </button>
           )}
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {filteredEvents.map((event, idx) => {
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredEvents.map((event) => {
+            const d = formatDateParts(event.starts_at);
             const soldOut = event.tickets_remaining <= 0;
+            const lowStock =
+              !soldOut && event.tickets_remaining / Math.max(1, event.capacity) <= 0.25;
             const pct = Math.min(
               100,
               Math.round((event.tickets_sold / Math.max(1, event.capacity)) * 100)
             );
-            const sellingFast = !soldOut && event.tickets_remaining / Math.max(1, event.capacity) <= 0.35;
-            const gradient = CARD_GRADIENTS[idx % CARD_GRADIENTS.length];
 
             return (
               <article
                 key={event.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E7E4DF] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#111110]/20 hover:shadow-[0_22px_50px_-22px_rgba(17,17,16,0.22)]"
+                className="flex flex-col justify-between rounded-lg border border-[#E7E5E4] bg-white p-5 shadow-xs transition-colors hover:border-stone-400"
               >
                 <div>
-                  <div
-                    className={`relative flex h-36 flex-col justify-between overflow-hidden bg-gradient-to-br p-5 text-white ${gradient}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-xs">
-                        {soldOut ? "Sold out" : sellingFast ? "Selling fast" : "Open"}
-                      </span>
-                      <span className="font-mono text-sm font-semibold">
-                        ${Number(event.price).toFixed(2)}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-md border border-[#E7E5E4] bg-[#FAF9F6] leading-none">
+                      <span className="text-[10px] font-medium text-[#57534E]">{d.month}</span>
+                      <span className="mt-0.5 text-base font-semibold tabular-nums text-[#111111]">
+                        {d.day}
                       </span>
                     </div>
-                    <p className="inline-flex items-center gap-1.5 font-mono text-xs text-white/85">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {new Date(event.starts_at).toLocaleString(undefined, {
-                        month: "short",
-                        day: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
+                    <div className="text-right">
+                      <p className="text-base font-semibold tabular-nums text-[#111111]">
+                        ${Number(event.price).toFixed(2)}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-[#A8A29E]">{d.time}</p>
+                    </div>
                   </div>
 
-                  <div className="p-5">
-                    <h2 className="text-lg font-bold tracking-tight text-[#111110] transition group-hover:text-[#FF4D29]">
-                      {event.title}
-                    </h2>
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-neutral-500">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {event.venue}
+                  <h2 className="mt-4 text-base font-semibold tracking-tight text-[#111111]">
+                    {event.title}
+                  </h2>
+                  <p className="mt-1 flex items-center gap-1 text-xs text-[#57534E]">
+                    <MapPin className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                    {event.venue}
+                  </p>
+                  {event.description && (
+                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#57534E]">
+                      {event.description}
                     </p>
-                    <p className="mt-2.5 line-clamp-2 text-sm text-neutral-600">
-                      {event.description || "Join us live on evtick."}
-                    </p>
+                  )}
 
-                    <div className="mt-4">
-                      <div className="flex items-center justify-between text-xs">
-                        <span
-                          className={`font-semibold ${
-                            soldOut
-                              ? "text-rose-600"
-                              : sellingFast
-                                ? "text-[#FF4D29]"
-                                : "text-emerald-700"
-                          }`}
-                        >
-                          {soldOut
-                            ? "Sold out"
-                            : `${event.tickets_remaining} of ${event.capacity} left`}
+                  <div className="mt-5">
+                    <div className="flex items-center justify-between text-xs tabular-nums">
+                      <span
+                        className={
+                          soldOut
+                            ? "font-medium text-[#DC2626]"
+                            : lowStock
+                              ? "font-medium text-[#D97706]"
+                              : "text-[#57534E]"
+                        }
+                      >
+                        {soldOut
+                          ? "Sold Out"
+                          : `${event.tickets_remaining} of ${event.capacity} remaining`}
+                      </span>
+                      {lowStock && (
+                        <span className="rounded-sm bg-[#FFFBEB] px-1.5 py-0.5 text-[10px] font-medium text-[#D97706]">
+                          Low Stock
                         </span>
-                        <span className="font-mono text-neutral-400">{pct}% claimed</span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100">
-                        <div
-                          className={`h-full rounded-full transition-all duration-700 ${
-                            soldOut ? "bg-rose-400" : sellingFast ? "bg-[#FF4D29]" : "bg-emerald-500"
-                          }`}
-                          style={{ width: `${Math.max(4, pct)}%` }}
-                        />
-                      </div>
+                      )}
+                    </div>
+                    <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-stone-100">
+                      <div
+                        className={`h-full rounded-full ${
+                          soldOut ? "bg-[#DC2626]" : lowStock ? "bg-[#D97706]" : "bg-[#059669]"
+                        }`}
+                        style={{ width: `${Math.max(event.tickets_sold > 0 ? 3 : 0, pct)}%` }}
+                      />
                     </div>
                   </div>
                 </div>
 
-                <div className="px-5 pb-5">
+                <div className="mt-5">
                   {user?.role === "ATTENDEE" ? (
                     <button
                       type="button"
                       disabled={soldOut}
                       onClick={() => openModal(event)}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-[#FF4D29] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="w-full rounded-md bg-[#111111] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#292524] disabled:cursor-not-allowed disabled:bg-stone-200 disabled:text-[#57534E]"
                     >
-                      {soldOut ? "Sold out" : "Get Tickets"}
-                      {!soldOut && <ArrowRight className="h-4 w-4" />}
+                      {soldOut ? "Sold Out" : "Get Tickets"}
                     </button>
                   ) : !user ? (
                     <Link
                       to="/login"
-                      className="block w-full rounded-full border border-[#E7E4DF] bg-[#FAF9F7] px-4 py-2.5 text-center text-sm font-semibold text-[#111110] transition hover:border-[#111110] hover:bg-white"
+                      className="block w-full rounded-md border border-[#E7E5E4] bg-white px-4 py-2 text-center text-sm font-medium text-[#111111] transition-colors hover:bg-stone-50"
                     >
-                      Sign in as attendee to buy
+                      Sign in to purchase
                     </Link>
                   ) : (
-                    <p className="rounded-full bg-[#FAF9F7] py-2 text-center text-xs font-medium text-neutral-500">
-                      Attendee account required to purchase
+                    <p className="rounded-md border border-[#E7E5E4] bg-[#FAF9F6] py-2 text-center text-xs text-[#57534E]">
+                      Attendee account required
                     </p>
                   )}
                 </div>
@@ -382,7 +363,7 @@ export function EventCatalogPage() {
       {/* Checkout Modal */}
       {selectedEvent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="purchase-modal-title"
@@ -390,75 +371,86 @@ export function EventCatalogPage() {
             if (e.target === e.currentTarget) closeModal();
           }}
         >
-          <div className="animate-modal-pop w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#E7E4DF] bg-[#FAF9F7] px-6 py-5">
+          <div className="animate-modal-pop w-full max-w-md rounded-lg border border-[#E7E5E4] bg-white shadow-xs">
+            <div className="flex items-start justify-between gap-4 border-b border-[#E7E5E4] px-6 py-4">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF4D29]">
-                  evtick checkout
-                </p>
-                <h2 id="purchase-modal-title" className="mt-0.5 text-lg font-bold text-[#111110]">
-                  {selectedEvent.title}
+                <h2 id="purchase-modal-title" className="text-base font-semibold tracking-tight text-[#111111]">
+                  Checkout
                 </h2>
-                <p className="text-xs text-neutral-500">
-                  {selectedEvent.venue} · ${Number(selectedEvent.price).toFixed(2)} each
-                </p>
+                <p className="mt-0.5 text-xs text-[#57534E]">{selectedEvent.title}</p>
               </div>
               <button
                 type="button"
                 onClick={closeModal}
                 disabled={submitting}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E4DF] bg-white text-neutral-500 transition hover:text-[#111110]"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-stone-100 hover:text-[#111111]"
                 aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
             <form onSubmit={handlePurchase} className="space-y-5 p-6">
-              {/* Quantity Stepper */}
-              <div className="flex items-center justify-between rounded-2xl border border-[#E7E4DF] bg-[#FAF9F7] p-3.5">
+              {/* Quantity selector */}
+              <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-[#111110]">Tickets</p>
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-sm font-medium text-[#111111]">Quantity</p>
+                  <p className="text-xs tabular-nums text-[#57534E]">
                     {selectedEvent.tickets_remaining} remaining (max {maxQuantity})
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="inline-flex items-center rounded-md border border-[#E7E5E4] bg-white">
                   <button
                     type="button"
                     disabled={quantity <= 1 || submitting}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E4DF] bg-white text-[#111110] transition hover:border-[#111110] disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center text-[#111111] transition-colors hover:bg-stone-50 disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
-                    <Minus className="h-4 w-4" />
+                    <Minus className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
-                  <span className="w-8 text-center font-mono text-base font-bold text-[#111110]">
+                  <span className="w-9 border-x border-[#E7E5E4] text-center text-sm font-medium tabular-nums text-[#111111]">
                     {quantity}
                   </span>
                   <button
                     type="button"
                     disabled={quantity >= maxQuantity || submitting}
                     onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E4DF] bg-white text-[#111110] transition hover:border-[#111110] disabled:opacity-40"
+                    className="inline-flex h-8 w-8 items-center justify-center text-[#111111] transition-colors hover:bg-stone-50 disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
                   </button>
                 </div>
               </div>
 
-              {/* Payment simulator toggle */}
+              {/* Order summary */}
+              <div className="space-y-2 rounded-md border border-[#E7E5E4] bg-[#FAF9F6] p-3.5 text-sm">
+                <div className="flex items-center justify-between text-[#57534E]">
+                  <span className="tabular-nums">
+                    ${Number(selectedEvent.price).toFixed(2)} × {quantity}
+                  </span>
+                  <span className="tabular-nums">
+                    ${(Number(selectedEvent.price) * quantity).toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-[#E7E5E4] pt-2 font-semibold text-[#111111]">
+                  <span>Total</span>
+                  <span className="tabular-nums">
+                    ${(Number(selectedEvent.price) * quantity).toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Test mode segmented toggle */}
               <fieldset>
-                <legend className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
-                  Simulate payment outcome
-                </legend>
-                <div className="mt-2 grid grid-cols-2 gap-2">
+                <legend className="text-xs font-medium text-[#57534E]">Simulated Payment</legend>
+                <div className="mt-2 grid grid-cols-2 rounded-md border border-[#E7E5E4] bg-[#FAF9F6] p-0.5">
                   <label
-                    className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm font-semibold transition ${
+                    className={`cursor-pointer rounded-sm px-3 py-1.5 text-center text-xs font-medium transition-colors ${
                       simulatePayment === "succeed"
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-900 shadow-xs"
-                        : "border-[#E7E4DF] text-neutral-600 hover:bg-[#FAF9F7]"
+                        ? "border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]"
+                        : "text-[#57534E] hover:text-[#111111]"
                     }`}
                   >
                     <input
@@ -469,13 +461,13 @@ export function EventCatalogPage() {
                       onChange={() => setSimulatePayment("succeed")}
                       className="sr-only"
                     />
-                    Succeed (201)
+                    Succeed
                   </label>
                   <label
-                    className={`cursor-pointer rounded-xl border px-3 py-2.5 text-center text-sm font-semibold transition ${
+                    className={`cursor-pointer rounded-sm px-3 py-1.5 text-center text-xs font-medium transition-colors ${
                       simulatePayment === "fail"
-                        ? "border-rose-600 bg-rose-50 text-rose-900 shadow-xs"
-                        : "border-[#E7E4DF] text-neutral-600 hover:bg-[#FAF9F7]"
+                        ? "border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                        : "text-[#57534E] hover:text-[#111111]"
                     }`}
                   >
                     <input
@@ -486,17 +478,10 @@ export function EventCatalogPage() {
                       onChange={() => setSimulatePayment("fail")}
                       className="sr-only"
                     />
-                    Fail (402)
+                    Decline
                   </label>
                 </div>
               </fieldset>
-
-              <div className="flex items-center justify-between border-t border-[#E7E4DF] pt-4">
-                <span className="text-sm text-neutral-600">Total due</span>
-                <span className="font-mono text-2xl font-bold text-[#111110]">
-                  ${(Number(selectedEvent.price) * quantity).toFixed(2)}
-                </span>
-              </div>
 
               {feedback && (
                 <StatusBanner
@@ -506,22 +491,24 @@ export function EventCatalogPage() {
                 />
               )}
 
-              <div className="flex items-center justify-end gap-2">
+              <div>
                 {feedback?.status === 201 ? (
                   <Link
                     to="/tickets"
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#FF4D29]"
+                    className="block w-full rounded-md bg-[#111111] px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-[#292524]"
                   >
-                    View My Tickets
-                    <ArrowRight className="h-4 w-4" />
+                    Go to My Tickets
                   </Link>
                 ) : (
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#111110] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#FF4D29] disabled:opacity-50"
+                    className="flex w-full items-center justify-center gap-2 rounded-md bg-[#111111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#292524] disabled:opacity-50"
                   >
-                    {submitting ? "Locking seats..." : "Confirm purchase"}
+                    {submitting && (
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    )}
+                    {submitting ? "Processing..." : "Confirm Purchase"}
                   </button>
                 )}
               </div>

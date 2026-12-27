@@ -1,19 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, Menu, QrCode, Ticket, LayoutDashboard, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, QrCode, Ticket, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { EvtickLogo } from "../ui/EvtickLogo";
-
-function roleBadgeStyle(role: string) {
-  switch (role) {
-    case "ORGANIZER":
-      return "bg-[#FF4D29]/10 text-[#C83517] border-[#FF4D29]/25";
-    case "DOOR_STAFF":
-      return "bg-teal-50 text-teal-800 border-teal-200";
-    default:
-      return "bg-neutral-100 text-neutral-700 border-neutral-200";
-  }
-}
 
 function formatRoleLabel(role: string) {
   if (role === "DOOR_STAFF") return "Door Staff";
@@ -21,25 +10,21 @@ function formatRoleLabel(role: string) {
   return "Attendee";
 }
 
+function rolePillClass(role: string) {
+  if (role === "ORGANIZER") return "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]";
+  if (role === "DOOR_STAFF") return "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]";
+  return "border-[#E7E5E4] bg-stone-100 text-[#57534E]";
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  const isFullBleed = location.pathname === "/";
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const handleLogout = () => {
     logout();
@@ -47,61 +32,53 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-200 ${
+    `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
       isActive
-        ? "bg-[#111110] text-white shadow-xs"
-        : "text-neutral-600 hover:bg-neutral-100 hover:text-[#111110]"
+        ? "bg-stone-100 text-[#111111]"
+        : "text-[#57534E] hover:bg-stone-100/70 hover:text-[#111111]"
     }`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F7] text-[#111110]">
-      <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          scrolled || !isFullBleed
-            ? "border-b border-[#E7E4DF]/90 bg-[#FAF9F7]/85 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="group shrink-0" aria-label="evtick home">
-            <EvtickLogo />
-          </Link>
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#111111]">
+      <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-6">
+            <Link to="/" aria-label="evtick home" className="shrink-0">
+              <EvtickLogo />
+            </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden items-center gap-1.5 md:flex">
-            <NavLink to="/events" className={navLinkClass}>
-              Events
-            </NavLink>
-            {user?.role === "ATTENDEE" && (
-              <NavLink to="/tickets" className={navLinkClass}>
-                <Ticket className="h-3.5 w-3.5" />
-                My Tickets
+            <nav className="hidden items-center gap-1 md:flex">
+              <NavLink to="/events" className={navLinkClass}>
+                Events
               </NavLink>
-            )}
-            {user?.role === "ORGANIZER" && (
-              <NavLink to="/organizer" className={navLinkClass}>
-                <LayoutDashboard className="h-3.5 w-3.5" />
-                Dashboard
-              </NavLink>
-            )}
-            {user?.role === "DOOR_STAFF" && (
-              <NavLink to="/checkin" className={navLinkClass}>
-                <QrCode className="h-3.5 w-3.5" />
-                Door Check-In
-              </NavLink>
-            )}
-          </nav>
+              {user?.role === "ATTENDEE" && (
+                <NavLink to="/tickets" className={navLinkClass}>
+                  <Ticket className="h-4 w-4" strokeWidth={1.75} />
+                  My Tickets
+                </NavLink>
+              )}
+              {user?.role === "ORGANIZER" && (
+                <NavLink to="/organizer" className={navLinkClass}>
+                  <LayoutDashboard className="h-4 w-4" strokeWidth={1.75} />
+                  Dashboard
+                </NavLink>
+              )}
+              {user?.role === "DOOR_STAFF" && (
+                <NavLink to="/checkin" className={navLinkClass}>
+                  <QrCode className="h-4 w-4" strokeWidth={1.75} />
+                  Check-In
+                </NavLink>
+              )}
+            </nav>
+          </div>
 
-          {/* Desktop right actions */}
-          <div className="hidden items-center gap-2.5 md:flex">
+          <div className="hidden items-center gap-3 md:flex">
             {user ? (
               <>
-                <div className="flex items-center gap-2 rounded-full border border-[#E7E4DF] bg-white py-1 pl-3 pr-1.5">
-                  <span className="max-w-[160px] truncate text-xs font-medium text-neutral-700">
-                    {user.email}
-                  </span>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="max-w-[180px] truncate text-[#57534E]">{user.email}</span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${roleBadgeStyle(
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${rolePillClass(
                       user.role
                     )}`}
                   >
@@ -111,23 +88,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E4DF] bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-neutral-400 hover:text-[#111110]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E7E5E4] bg-white px-3 py-1.5 text-xs font-medium text-[#111111] transition-colors hover:bg-stone-50"
                 >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign out
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  Sign Out
                 </button>
               </>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="rounded-full px-4 py-2 text-sm font-medium text-neutral-700 transition hover:text-[#111110]"
+                  className="rounded-md px-3 py-1.5 text-sm font-medium text-[#57534E] transition-colors hover:text-[#111111]"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-full bg-[#111110] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FF4D29] hover:shadow-md"
+                  className="rounded-md bg-[#111111] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[#292524]"
                 >
                   Get Started
                 </Link>
@@ -135,82 +112,70 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </div>
 
-          {/* Mobile menu button */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E7E4DF] bg-white text-[#111110] md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-[#E7E5E4] bg-white text-[#111111] md:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
+            {mobileOpen ? (
+              <X className="h-4 w-4" strokeWidth={1.75} />
+            ) : (
+              <Menu className="h-4 w-4" strokeWidth={1.75} />
+            )}
           </button>
         </div>
 
-        {/* Mobile dropdown menu */}
         {mobileOpen && (
-          <div className="animate-modal-pop border-t border-[#E7E4DF] bg-white px-4 py-4 shadow-lg md:hidden">
-            <nav className="flex flex-col gap-1.5">
-              <NavLink
-                to="/events"
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-              >
+          <div className="border-t border-[#E7E5E4] bg-white px-4 py-3 md:hidden">
+            <nav className="flex flex-col gap-1">
+              <NavLink to="/events" className={navLinkClass}>
                 Events
               </NavLink>
               {user?.role === "ATTENDEE" && (
-                <NavLink
-                  to="/tickets"
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-                >
+                <NavLink to="/tickets" className={navLinkClass}>
                   My Tickets
                 </NavLink>
               )}
               {user?.role === "ORGANIZER" && (
-                <NavLink
-                  to="/organizer"
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-                >
-                  Organizer Dashboard
+                <NavLink to="/organizer" className={navLinkClass}>
+                  Dashboard
                 </NavLink>
               )}
               {user?.role === "DOOR_STAFF" && (
-                <NavLink
-                  to="/checkin"
-                  className="rounded-lg px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100"
-                >
-                  Door Check-In
+                <NavLink to="/checkin" className={navLinkClass}>
+                  Check-In
                 </NavLink>
               )}
             </nav>
 
-            <div className="mt-4 border-t border-[#E7E4DF] pt-4">
+            <div className="mt-3 border-t border-[#E7E5E4] pt-3">
               {user ? (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-medium text-neutral-800">{user.email}</p>
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-[#FF4D29]">
-                      {formatRoleLabel(user.role)}
-                    </p>
+                    <p className="truncate text-xs font-medium text-[#111111]">{user.email}</p>
+                    <p className="text-[11px] text-[#57534E]">{formatRoleLabel(user.role)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="rounded-full border border-[#E7E4DF] px-3.5 py-1.5 text-xs font-semibold text-neutral-800"
+                    className="rounded-md border border-[#E7E5E4] px-3 py-1.5 text-xs font-medium text-[#111111]"
                   >
-                    Sign out
+                    Sign Out
                   </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Link
                     to="/login"
-                    className="rounded-full border border-[#E7E4DF] px-4 py-2 text-center text-sm font-medium text-neutral-800"
+                    className="rounded-md border border-[#E7E5E4] px-3 py-2 text-center text-sm font-medium text-[#111111]"
                   >
                     Sign in
                   </Link>
                   <Link
                     to="/register"
-                    className="rounded-full bg-[#111110] px-4 py-2 text-center text-sm font-semibold text-white"
+                    className="rounded-md bg-[#111111] px-3 py-2 text-center text-sm font-medium text-white"
                   >
                     Get Started
                   </Link>
@@ -223,48 +188,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main
         key={location.pathname}
-        className={`animate-page-enter flex-1 w-full ${
-          isFullBleed ? "" : "mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10"
-        }`}
+        className="animate-page-enter mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6"
       >
         {children}
       </main>
 
-      <footer className="border-t border-[#E7E4DF] bg-[#0E0E0D] text-neutral-300">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-center">
-          <div>
-            <EvtickLogo dark />
-            <p className="mt-2.5 max-w-xs text-xs leading-relaxed text-neutral-400">
-              Modern event ticketing engineered with atomic inventory locking, single-use QR
-              admission, and role-based control.
-            </p>
+      <footer className="border-t border-[#E7E5E4] bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-[#57534E] sm:flex-row sm:items-center sm:px-6">
+          <div className="flex items-center gap-3">
+            <EvtickLogo />
+            <span className="text-[#A8A29E]">© {new Date().getFullYear()}</span>
           </div>
-          <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm">
-            <Link to="/events" className="text-neutral-400 transition hover:text-white">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/events" className="transition-colors hover:text-[#111111]">
               Events
             </Link>
-            <Link to="/login" className="text-neutral-400 transition hover:text-white">
+            <Link to="/login" className="transition-colors hover:text-[#111111]">
               Sign in
-            </Link>
-            <Link to="/register" className="text-neutral-400 transition hover:text-white">
-              Create account
             </Link>
             <a
               href="http://localhost:8000/api/docs/"
               target="_blank"
               rel="noreferrer"
-              className="text-neutral-400 transition hover:text-white"
+              className="transition-colors hover:text-[#111111]"
             >
               API Docs
             </a>
-          </div>
-        </div>
-        <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:px-6">
-            <span>© {new Date().getFullYear()} evtick. Built for live moments.</span>
-            <span className="font-mono text-[11px] text-neutral-500">
-              PostgreSQL · Django DRF · React + TypeScript
-            </span>
           </div>
         </div>
       </footer>
